@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuditService } from '../api/api/audit.service';
@@ -52,6 +53,9 @@ export class Protokoll {
   protected readonly pretty = prettyJson;
 
   constructor() {
+    const params = inject(ActivatedRoute).snapshot.queryParamMap;
+    this.objectType = params.get('objectType') ?? '';
+    this.objectId = params.get('objectId') ?? '';
     this.load();
   }
 

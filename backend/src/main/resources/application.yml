@@ -29,6 +29,7 @@ jobrunr:
     enabled: false
 
 springdoc:
+  default-produces-media-type: application/json
   api-docs:
     path: /v3/api-docs
 
