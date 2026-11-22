@@ -76,6 +76,10 @@ _Avoid_: Fehler, Konfidenz, Validierungsstatus
 Vom LLM vorgeschlagene vorhandene oder neue Zutat für eine Warenposition ohne Alias-Treffer; wird erst durch Bestätigung zur Zuordnung.
 _Avoid_: Match, Treffer (der gehört zum Alias)
 
+**Änderungsprotokoll** (AuditLog):
+Unveränderliche, fortlaufende Liste aller fachlichen Änderungen mit Zeitpunkt, Auslöser (Benutzer, System, LLM) und Vorher-/Nachher-Werten.
+_Avoid_: Log, Historie, Verlauf (für das Protokoll selbst)
+
 ### Einkauf und Rezeptur
 
 **Maßeinheit**:
@@ -107,7 +111,7 @@ Der Preis je Basiseinheit, mit dem Rezeptkosten gerechnet werden: gewichteter Du
 _Avoid_: aktueller Preis, Durchschnittspreis
 
 **Supplier** (Lieferant):
-Ein Unternehmen, das dem Restaurant Waren liefert und dafür Rechnungen stellt.
+Ein Unternehmen, das dem Restaurant Waren liefert und dafür Rechnungen stellt; erkannt über USt-IdNr., IBAN oder Namen.
 _Avoid_: Deliverer, Vendor, Händler
 
 **Zutat** (NormalizedIngredient):
