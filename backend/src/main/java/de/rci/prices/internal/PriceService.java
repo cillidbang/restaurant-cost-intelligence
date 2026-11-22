@@ -30,18 +30,17 @@ class PriceService implements Prices, IngredientUsage {
 
     private final PurchasePriceRepository repository;
     private final Clock clock;
-    private final int windowDays;
+    private final de.rci.shared.Settings settings;
 
-    PriceService(PurchasePriceRepository repository, Clock clock,
-            @org.springframework.beans.factory.annotation.Value("${rci.prices.window-days:90}") int windowDays) {
+    PriceService(PurchasePriceRepository repository, Clock clock, de.rci.shared.Settings settings) {
         this.repository = repository;
         this.clock = clock;
-        this.windowDays = windowDays;
+        this.settings = settings;
     }
 
     @Override
     public int windowDays() {
-        return windowDays;
+        return settings.priceWindowDays();
     }
 
     @Override
@@ -79,6 +78,7 @@ class PriceService implements Prices, IngredientUsage {
     }
 
     private Optional<CalculationPrice> calculate(long id, List<PurchasePrice> records, LocalDate date) {
+        int windowDays = windowDays();
         Optional<PurchasePrice> last = records.stream().filter(p -> p.normalizedPrice != null && p.baseQuantity.signum() > 0)
                 .findFirst();
         if (last.isEmpty()) {
@@ -107,6 +107,7 @@ class PriceService implements Prices, IngredientUsage {
     @Override
     @Transactional(readOnly = true)
     public List<SupplierPrice> bySupplier(long ingredientId, LocalDate date) {
+        int windowDays = windowDays();
         Map<Long, List<PurchasePrice>> bySupplier = repository.upTo(List.of(ingredientId), date).stream()
                 .collect(Collectors.groupingBy(p -> p.supplierId));
         List<SupplierPrice> result = new ArrayList<>();

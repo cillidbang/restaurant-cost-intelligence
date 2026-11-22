@@ -30,16 +30,18 @@ public class ProcessDocumentHandler implements JobRequestHandler<ProcessDocument
     private final FileStore fileStore;
     private final Extraction extraction;
     private final DraftFactory drafts;
+    private final de.rci.documents.review.Review review;
     private final TransactionTemplate tx;
     private final Duration backoff;
 
     ProcessDocumentHandler(PurchaseDocumentRepository documents, FileStore fileStore, Extraction extraction,
-            DraftFactory drafts, TransactionTemplate tx,
+            DraftFactory drafts, de.rci.documents.review.Review review, TransactionTemplate tx,
             @Value("${rci.processing.retry-backoff:PT2S}") Duration backoff) {
         this.documents = documents;
         this.fileStore = fileStore;
         this.extraction = extraction;
         this.drafts = drafts;
+        this.review = review;
         this.tx = tx;
         this.backoff = backoff;
     }
@@ -65,7 +67,11 @@ public class ProcessDocumentHandler implements JobRequestHandler<ProcessDocument
             byte[] content = fileStore.read(file.sha256());
             ExtractionResult result = extractWithRetry(id, file, content);
             step(id, "Prüfentwurf wird erstellt …");
-            drafts.create(id, file, result);
+            // Prüfentwurf und Auto-Freigabe in einer Transaktion: kein kurzer IN_REVIEW-Zwischenstand
+            tx.executeWithoutResult(s -> {
+                drafts.create(id, file, result);
+                review.tryAutoApprove(id);
+            });
         } catch (ExtractionFailedException e) {
             fail(id, e.getMessage());
         } catch (TransientExtractionException e) {

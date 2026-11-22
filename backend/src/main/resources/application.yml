@@ -16,6 +16,12 @@ spring:
   threads:
     virtual:
       enabled: true
+  task:
+    execution:
+      simple:
+        # Asynchrone Event-Verarbeitung begrenzen: jeder Listener hält eine DB-Verbindung und braucht beim
+        # Einplanen in JobRunr eine zweite – ohne Grenze erschöpft ein Massen-Upload den Pool (10 Verbindungen).
+        concurrency-limit: 4
 
 server:
   address: ${RCI_BIND_ADDRESS:127.0.0.1}

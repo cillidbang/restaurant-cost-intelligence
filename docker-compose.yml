@@ -30,6 +30,26 @@ services:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped
 
+  # Nächtliches Backup in einen Host-Ordner (NFR-OPS-2); Wiederherstellung siehe ops/backup/restore.sh
+  backup:
+    image: postgres:18-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/ops/backup.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: rci
+      PGDATABASE: rci
+      PGPASSWORD: ${RCI_DB_PASSWORD:-rci}
+      BACKUP_AT: ${RCI_BACKUP_AT:-02:30}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ./ops/backup:/ops:ro
+      - files:/data/files
+      - ${RCI_BACKUP_DIR:-./backup}:/backup
+    restart: unless-stopped
+
 volumes:
   db:
   files:

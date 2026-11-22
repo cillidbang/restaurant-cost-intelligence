@@ -237,7 +237,17 @@ Vor bzw. während der Umsetzung zu bestätigen:
 3. Ob Anthropic DPF-zertifiziert ist (für ADR 0006 nicht nötig, SCC genügen); EU-Verfügbarkeit von Opus 5.5 auf Bedrock erst bei Bedarf prüfen.
 4. Text-Qualitätstest (Zeichenmenge, Anteil kaputter Zeichen) für die Formatwahl am Korpus kalibrieren.
 
-## 14. Umsetzungsreihenfolge (vertikale Schnitte)
+## 14. Abweichungen in der Umsetzung
+
+Bei der Umsetzung (#18) bewusst anders gelöst, jeweils im PR begründet:
+
+- **ZUGFeRD/Factur-X** (FR-EXT-1): eigener CII-Parser (PDFBox für den Anhang, XPath, XXE-sicher) statt Mustang; UBL-XRechnung wird nicht gelesen (→ Erfassung von Hand).
+- **OCR** (FR-EXT-1/3): Tesseract über die Kommandozeile (TSV mit Wortboxen) statt Tess4J; im Docker-Image `tesseract-ocr-deu`.
+- **LLM-Anbindung**: offizielles `anthropic-java`-SDK hinter dem Port `LlmClient` statt Spring AI (Ticket #4 ließ beides zu).
+- **Einstellungen** (§ 5 Settings): in einer Tabelle mit kleiner Schnittstelle im offenen Modul `shared`, damit sie ohne Neustart änderbar sind; jedes Modul liest nur seine Schlüssel. `maxParallelJobs` bleibt Umgebungsvariable (`RCI_MAX_PARALLEL_JOBS`).
+- **Supplier**: eigenes Modul `suppliers` (Ticket #16), Dateiablage als eigenes unterstes Modul `files`.
+
+## 15. Umsetzungsreihenfolge (vertikale Schnitte)
 
 Jeder Schnitt ist durchgehend benutzbar und testbar:
 

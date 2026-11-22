@@ -10,6 +10,7 @@ api/ingredients.service.ts
 api/prices.service.ts
 api/recipes.service.ts
 api/review.service.ts
+api/settings.service.ts
 api/suppliers.service.ts
 configuration.ts
 encoder.ts
@@ -21,6 +22,7 @@ model/approveInput.ts
 model/auditEntry.ts
 model/calculationPrice.ts
 model/componentInput.ts
+model/correctionRate.ts
 model/cost.ts
 model/costLine.ts
 model/dishInput.ts
@@ -50,6 +52,7 @@ model/reviewOriginLine.ts
 model/reviewSupplier.ts
 model/reviewTax.ts
 model/reviewView.ts
+model/settingInput.ts
 model/supplierChoiceInput.ts
 model/supplierInput.ts
 model/supplierPrice.ts
