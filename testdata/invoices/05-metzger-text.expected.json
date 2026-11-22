@@ -1,0 +1,136 @@
+{
+  "file": "05-metzger-text.pdf",
+  "sha256": "0b5ffea93da2fdf293318266d4b59ddee614f0b8a3c7e23605196745dc2d54ef",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Metzger",
+    "Gewichtsware mit 3 Nachkommastellen",
+    "Stückware mit Stückgewicht"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "26-0815",
+    "invoiceDate": "2026-10-08",
+    "deliveryDate": null,
+    "dueDate": "2026-10-18",
+    "paymentTerms": "Zahlbar innerhalb 10 Tagen netto.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Metzgerei Brandl GmbH",
+      "vatId": "DE176543210",
+      "iban": "DE89702501500007654321"
+    },
+    "currency": "EUR",
+    "totalNet": "410.18",
+    "totalTax": "28.71",
+    "totalGross": "438.89",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "410.18",
+        "tax": "28.71"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "1010",
+      "rawDescription": "Rinderhackfleisch",
+      "quantity": "12.350",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "9.80",
+      "netTotalPrice": "121.03",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Rinderhackfleisch",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "1022",
+      "rawDescription": "Lammhackfleisch",
+      "quantity": "4.120",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "14.90",
+      "netTotalPrice": "61.39",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Lammhackfleisch",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "2105",
+      "rawDescription": "Schweinenacken o. Kn.",
+      "quantity": "8.760",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "7.45",
+      "netTotalPrice": "65.26",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Schweinenacken",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "3300",
+      "rawDescription": "Cevapcici roh à 50g",
+      "quantity": "200",
+      "rawUnit": "Stk",
+      "packageCount": "1",
+      "packageContent": "50",
+      "packageUnit": "g",
+      "netUnitPrice": "0.42",
+      "netTotalPrice": "84.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Cevapcici roh",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "3310",
+      "rawDescription": "Pljeskavica roh à 200g",
+      "quantity": "40",
+      "rawUnit": "Stk",
+      "packageCount": "1",
+      "packageContent": "200",
+      "packageUnit": "g",
+      "netUnitPrice": "1.65",
+      "netTotalPrice": "66.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Pljeskavica roh",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "4001",
+      "rawDescription": "Kalbsknochen",
+      "quantity": "5.000",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "2.50",
+      "netTotalPrice": "12.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Kalbsknochen",
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

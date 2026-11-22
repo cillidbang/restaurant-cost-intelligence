@@ -1,0 +1,158 @@
+{
+  "file": "01-grossmarkt-text-gemischt.pdf",
+  "sha256": "7eaa877de8bae0e563e82f85785058084a937dce8b80a8760baa2d5de03b5d33",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Großhandel",
+    "gemischte MwSt 7/19 %",
+    "Gebinde (SCK, KI, KAN, KRT 6X1L)",
+    "Non-Food"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "RE 2026-104512",
+    "invoiceDate": "2026-10-02",
+    "deliveryDate": "2026-10-02",
+    "dueDate": "2026-10-16",
+    "paymentTerms": "Zahlbar innerhalb 14 Tagen ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gastro Großmarkt Süd GmbH & Co. KG",
+      "vatId": "DE811234561",
+      "iban": "DE12701500000012345678"
+    },
+    "currency": "EUR",
+    "totalNet": "291.09",
+    "totalTax": "27.20",
+    "totalGross": "318.29",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "234.23",
+        "tax": "16.40"
+      },
+      {
+        "rate": 19,
+        "net": "56.86",
+        "tax": "10.80"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "100231",
+      "rawDescription": "ZWIEBEL GELB 10KG",
+      "quantity": "2",
+      "rawUnit": "SCK",
+      "packageCount": "1",
+      "packageContent": "10",
+      "packageUnit": "kg",
+      "netUnitPrice": "29.00",
+      "netTotalPrice": "58.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zwiebel",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "100877",
+      "rawDescription": "TOMATEN ROMA 6KG KI",
+      "quantity": "3",
+      "rawUnit": "KI",
+      "packageCount": "1",
+      "packageContent": "6",
+      "packageUnit": "kg",
+      "netUnitPrice": "17.40",
+      "netTotalPrice": "52.20",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomate",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "204410",
+      "rawDescription": "OLIVENOEL EXTRA VERG. 5L KAN",
+      "quantity": "2",
+      "rawUnit": "KAN",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "l",
+      "netUnitPrice": "42.90",
+      "netTotalPrice": "85.80",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Olivenöl",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "305120",
+      "rawDescription": "SAHNE 30% KRT 6X1L",
+      "quantity": "2",
+      "rawUnit": "KRT",
+      "packageCount": "6",
+      "packageContent": "1",
+      "packageUnit": "l",
+      "netUnitPrice": "13.14",
+      "netTotalPrice": "26.28",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Sahne",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "401002",
+      "rawDescription": "PAPRIKA EDELSUESS GEM. 1KG BTL",
+      "quantity": "1",
+      "rawUnit": "BTL",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": "11.95",
+      "netTotalPrice": "11.95",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Paprikapulver",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "900311",
+      "rawDescription": "SPUELMASCHINENREINIGER 10L KAN",
+      "quantity": "1",
+      "rawUnit": "KAN",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "34.90",
+      "netTotalPrice": "34.90",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 7,
+      "articleNumber": "900455",
+      "rawDescription": "SERVIETTEN 3-LAG. 33X33 WEISS 250ST",
+      "quantity": "4",
+      "rawUnit": "PAK",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "5.49",
+      "netTotalPrice": "21.96",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

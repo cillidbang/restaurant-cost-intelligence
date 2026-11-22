@@ -1,0 +1,75 @@
+{
+  "file": "11-grossmarkt-gutschrift.pdf",
+  "sha256": "2d2c18158f0c55142559fc75e55f717bdba8f1c8b0e3365af3ab0c0e3441de16",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Gutschrift (Retoure) mit Bezug auf Rechnung 01",
+    "Beträge positiv gedruckt"
+  ],
+  "duplicateOf": null,
+  "documentType": "CREDIT_NOTE",
+  "invoice": {
+    "invoiceNumber": "GS-2026-002231",
+    "invoiceDate": "2026-10-07",
+    "deliveryDate": null,
+    "dueDate": null,
+    "paymentTerms": "Der Betrag wird mit der nächsten Rechnung verrechnet.",
+    "referencedInvoiceNumber": "RE 2026-104512",
+    "supplier": {
+      "name": "Gastro Großmarkt Süd GmbH & Co. KG",
+      "vatId": "DE811234561",
+      "iban": "DE12701500000012345678"
+    },
+    "currency": "EUR",
+    "totalNet": "22.89",
+    "totalTax": "2.26",
+    "totalGross": "25.15",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "17.40",
+        "tax": "1.22"
+      },
+      {
+        "rate": 19,
+        "net": "5.49",
+        "tax": "1.04"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "100877",
+      "rawDescription": "TOMATEN ROMA 6KG KI - RETOURE VERDORBEN",
+      "quantity": "1",
+      "rawUnit": "KI",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "17.40",
+      "netTotalPrice": "17.40",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomate",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "900455",
+      "rawDescription": "SERVIETTEN 3-LAG. 33X33 WEISS 250ST - FALSCHLIEFERUNG",
+      "quantity": "1",
+      "rawUnit": "PAK",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "5.49",
+      "netTotalPrice": "5.49",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

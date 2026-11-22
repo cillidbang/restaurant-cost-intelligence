@@ -1,0 +1,152 @@
+{
+  "file": "03-gemuese-text.pdf",
+  "sha256": "9ca272f1f05c7e5be6a2d4dc676376de676c9e1052d11f02f26891cbf845a236",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Gemüsehändler",
+    "lose Ware in kg",
+    "Bund als Einheit"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "4711/26",
+    "invoiceDate": "2026-10-05",
+    "deliveryDate": null,
+    "dueDate": null,
+    "paymentTerms": "Sofort zahlbar ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gemüse Huber e.K.",
+      "vatId": "DE298765432",
+      "iban": "DE45701600000000471100"
+    },
+    "currency": "EUR",
+    "totalNet": "78.68",
+    "totalTax": "5.51",
+    "totalGross": "84.19",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "78.68",
+        "tax": "5.51"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "G12",
+      "rawDescription": "Gurken Schlange",
+      "quantity": "12",
+      "rawUnit": "Stk",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "0.55",
+      "netTotalPrice": "6.60",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Gurke",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "P07",
+      "rawDescription": "Paprika rot lose",
+      "quantity": "5.000",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "4.20",
+      "netTotalPrice": "21.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Paprika rot",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "K31",
+      "rawDescription": "Petersilie glatt Bund",
+      "quantity": "10",
+      "rawUnit": "Bd",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "0.79",
+      "netTotalPrice": "7.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Petersilie",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "K02",
+      "rawDescription": "Knoblauch 1kg Netz",
+      "quantity": "1",
+      "rawUnit": "Netz",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": "6.80",
+      "netTotalPrice": "6.80",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Knoblauch",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "K40",
+      "rawDescription": "Kartoffeln festk. 25kg Sack",
+      "quantity": "1",
+      "rawUnit": "Sack",
+      "packageCount": "1",
+      "packageContent": "25",
+      "packageUnit": "kg",
+      "netUnitPrice": "18.50",
+      "netTotalPrice": "18.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Kartoffel",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "W05",
+      "rawDescription": "Weißkohl lose",
+      "quantity": "8.400",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "0.95",
+      "netTotalPrice": "7.98",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Weißkohl",
+      "sourcePage": 1
+    },
+    {
+      "position": 7,
+      "articleNumber": "Z10",
+      "rawDescription": "Zitronen 5kg Kiste",
+      "quantity": "1",
+      "rawUnit": "Kiste",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "kg",
+      "netUnitPrice": "9.90",
+      "netTotalPrice": "9.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zitrone",
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

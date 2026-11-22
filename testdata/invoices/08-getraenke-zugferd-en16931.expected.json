@@ -1,0 +1,151 @@
+{
+  "file": "08-getraenke-zugferd-en16931.pdf",
+  "sha256": "9c5a1a73e0302160bffa0697dad08cf776338933e1da0bdcbd083b61e78a4090",
+  "format": "ZUGFERD_PDF",
+  "covers": [
+    "ZUGFeRD/Factur-X EN16931 (Positionen in XML)",
+    "Getränkehändler",
+    "Pfand"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "GO-2026-3502",
+    "invoiceDate": "2026-11-03",
+    "deliveryDate": null,
+    "dueDate": "2026-11-10",
+    "paymentTerms": "Zahlbar innerhalb 7 Tagen ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Getränke Oberland GmbH",
+      "vatId": "DE245678901",
+      "iban": "DE33711600000001234567"
+    },
+    "currency": "EUR",
+    "totalNet": "342.80",
+    "totalTax": "65.13",
+    "totalGross": "407.93",
+    "taxBreakdown": [
+      {
+        "rate": 19,
+        "net": "342.80",
+        "tax": "65.13"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "B100",
+      "rawDescription": "Helles 20x0,5 Glas Kasten",
+      "quantity": "12",
+      "rawUnit": "Ka",
+      "packageCount": "20",
+      "packageContent": "0.5",
+      "packageUnit": "l",
+      "netUnitPrice": "18.40",
+      "netTotalPrice": "220.80",
+      "taxRate": 19,
+      "kind": "GOODS",
+      "expectedIngredient": "Bier Hell (Flasche)",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "PF20",
+      "rawDescription": "Pfand Kasten 20x0,5",
+      "quantity": "12",
+      "rawUnit": "Ka",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "3.10",
+      "netTotalPrice": "37.20",
+      "taxRate": 19,
+      "kind": "DEPOSIT",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "W210",
+      "rawDescription": "Mineralwasser spritzig 12x0,75 Glas",
+      "quantity": "6",
+      "rawUnit": "Ka",
+      "packageCount": "12",
+      "packageContent": "0.75",
+      "packageUnit": "l",
+      "netUnitPrice": "7.20",
+      "netTotalPrice": "43.20",
+      "taxRate": 19,
+      "kind": "GOODS",
+      "expectedIngredient": "Mineralwasser",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "PF12",
+      "rawDescription": "Pfand Kasten 12x0,75",
+      "quantity": "6",
+      "rawUnit": "Ka",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "3.30",
+      "netTotalPrice": "19.80",
+      "taxRate": 19,
+      "kind": "DEPOSIT",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "C400",
+      "rawDescription": "Cola 12x1,0 PET",
+      "quantity": "3",
+      "rawUnit": "Ka",
+      "packageCount": "12",
+      "packageContent": "1",
+      "packageUnit": "l",
+      "netUnitPrice": "14.60",
+      "netTotalPrice": "43.80",
+      "taxRate": 19,
+      "kind": "GOODS",
+      "expectedIngredient": "Cola",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "PFPET",
+      "rawDescription": "Pfand PET 12x0,25 Einweg",
+      "quantity": "3",
+      "rawUnit": "Ka",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "3.00",
+      "netTotalPrice": "9.00",
+      "taxRate": 19,
+      "kind": "DEPOSIT",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 7,
+      "articleNumber": "PF20",
+      "rawDescription": "Leergut Rückgabe Kasten 20x0,5",
+      "quantity": "-10",
+      "rawUnit": "Ka",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "3.10",
+      "netTotalPrice": "-31.00",
+      "taxRate": 19,
+      "kind": "DEPOSIT_RETURN",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

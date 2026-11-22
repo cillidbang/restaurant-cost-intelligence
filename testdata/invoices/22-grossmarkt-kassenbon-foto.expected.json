@@ -1,0 +1,157 @@
+{
+  "file": "22-grossmarkt-kassenbon-foto.jpg",
+  "sha256": "036add60e535ff2f01bcf7e1dbabffcdb49581fe86a85112778dd97145cbf853",
+  "format": "RECEIPT_PHOTO_JPG",
+  "covers": [
+    "Foto eines Kassenbons (Thermopapier, schmal)",
+    "nur Bruttopreise",
+    "Steuerkennzeichen A/B"
+  ],
+  "duplicateOf": null,
+  "documentType": "RECEIPT",
+  "invoice": {
+    "invoiceNumber": "0815-4471",
+    "invoiceDate": "2026-11-20",
+    "deliveryDate": null,
+    "dueDate": null,
+    "paymentTerms": "Bar bezahlt.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gastro Großmarkt Süd GmbH & Co. KG",
+      "vatId": "DE811234561",
+      "iban": null
+    },
+    "currency": "EUR",
+    "totalNet": "71.05",
+    "totalTax": "6.65",
+    "totalGross": "77.70",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "57.08",
+        "tax": "4.00"
+      },
+      {
+        "rate": 19,
+        "net": "13.97",
+        "tax": "2.65"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "100231",
+      "rawDescription": "ZWIEBEL GELB 10KG",
+      "quantity": "1",
+      "rawUnit": "ST",
+      "packageCount": "1",
+      "packageContent": "10",
+      "packageUnit": "kg",
+      "netUnitPrice": null,
+      "netTotalPrice": null,
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zwiebel",
+      "sourcePage": 1,
+      "grossUnitPrice": "34.78",
+      "grossTotalPrice": "34.78"
+    },
+    {
+      "position": 2,
+      "articleNumber": "305120",
+      "rawDescription": "SAHNE 30% 1L",
+      "quantity": "6",
+      "rawUnit": "ST",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "l",
+      "netUnitPrice": null,
+      "netTotalPrice": null,
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Sahne",
+      "sourcePage": 1,
+      "grossUnitPrice": "2.34",
+      "grossTotalPrice": "14.04"
+    },
+    {
+      "position": 3,
+      "articleNumber": "401118",
+      "rawDescription": "OREGANO GEREB. 300G",
+      "quantity": "1",
+      "rawUnit": "ST",
+      "packageCount": "1",
+      "packageContent": "300",
+      "packageUnit": "g",
+      "netUnitPrice": null,
+      "netTotalPrice": null,
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Oregano",
+      "sourcePage": 1,
+      "grossUnitPrice": "6.94",
+      "grossTotalPrice": "6.94"
+    },
+    {
+      "position": 4,
+      "articleNumber": null,
+      "rawDescription": "ZITRONEN 1KG NETZ",
+      "quantity": "2",
+      "rawUnit": "ST",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": null,
+      "netTotalPrice": null,
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zitrone",
+      "sourcePage": 1,
+      "grossUnitPrice": "2.66",
+      "grossTotalPrice": "5.32"
+    },
+    {
+      "position": 5,
+      "articleNumber": "900455",
+      "rawDescription": "SERVIETTEN 250ST",
+      "quantity": "2",
+      "rawUnit": "ST",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": null,
+      "netTotalPrice": null,
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1,
+      "grossUnitPrice": "6.53",
+      "grossTotalPrice": "13.06"
+    },
+    {
+      "position": 6,
+      "articleNumber": "900611",
+      "rawDescription": "FEUERZEUG STABFORM",
+      "quantity": "1",
+      "rawUnit": "ST",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": null,
+      "netTotalPrice": null,
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1,
+      "grossUnitPrice": "3.56",
+      "grossTotalPrice": "3.56"
+    }
+  ],
+  "expectedFindings": [
+    {
+      "code": "GROSS_ONLY_PRICES",
+      "detail": "Nettopreise sind nicht gedruckt und dürfen nicht erfunden werden"
+    }
+  ]
+}

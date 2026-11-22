@@ -1,0 +1,124 @@
+{
+  "file": "21-frischdienst-vergleichbarkeit.pdf",
+  "sha256": "ff8b89187d94ee4ac83843a3f9818398ed7f667a643f3af808ed9fbf9e949929",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Vergleichbarkeit: Bio/konventionell, TK/frisch, Konserve"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "FA-26-56610",
+    "invoiceDate": "2026-11-19",
+    "deliveryDate": null,
+    "dueDate": "2026-12-10",
+    "paymentTerms": "Zahlbar innerhalb 21 Tagen netto.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Frischdienst Alpenland GmbH",
+      "vatId": "DE264513879",
+      "iban": "DE77701500000055120088"
+    },
+    "currency": "EUR",
+    "totalNet": "143.10",
+    "totalTax": "10.02",
+    "totalGross": "153.12",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "143.10",
+        "tax": "10.02"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "FD1300",
+      "rawDescription": "Paprika rot BIO 5kg Kiste",
+      "quantity": "1",
+      "rawUnit": "Kt",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "kg",
+      "netUnitPrice": "22.50",
+      "netTotalPrice": "22.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Paprika rot",
+      "sourcePage": 1,
+      "ingredientAmbiguous": true,
+      "note": "Bio vs. konventionell (03): gleiche Zutat oder Attribut?"
+    },
+    {
+      "position": 2,
+      "articleNumber": "FD1310",
+      "rawDescription": "Pommes frites TK 4x2,5kg",
+      "quantity": "2",
+      "rawUnit": "Kt",
+      "packageCount": "4",
+      "packageContent": "2.5",
+      "packageUnit": "kg",
+      "netUnitPrice": "16.80",
+      "netTotalPrice": "33.60",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Pommes frites TK",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "FD1320",
+      "rawDescription": "Hähnchenbrustfilet TK 2,5kg",
+      "quantity": "3",
+      "rawUnit": "Btl",
+      "packageCount": "1",
+      "packageContent": "2.5",
+      "packageUnit": "kg",
+      "netUnitPrice": "17.90",
+      "netTotalPrice": "53.70",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Hähnchenbrust",
+      "sourcePage": 1,
+      "ingredientAmbiguous": true,
+      "note": "TK vs. frisch (06): gleiche Zutat?"
+    },
+    {
+      "position": 4,
+      "articleNumber": "FD1330",
+      "rawDescription": "Tomaten passiert 6x2,5kg Dose",
+      "quantity": "1",
+      "rawUnit": "Kt",
+      "packageCount": "6",
+      "packageContent": "2.5",
+      "packageUnit": "kg",
+      "netUnitPrice": "19.20",
+      "netTotalPrice": "19.20",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomaten passiert",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "FD1340",
+      "rawDescription": "Tomaten geschält 3/1 Dose",
+      "quantity": "6",
+      "rawUnit": "Ds",
+      "packageCount": "1",
+      "packageContent": "2.55",
+      "packageUnit": "kg",
+      "netUnitPrice": "2.35",
+      "netTotalPrice": "14.10",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomaten geschält",
+      "sourcePage": 1,
+      "ingredientAmbiguous": true,
+      "note": "3/1-Dose: Abtropf- vs. Füllgewicht"
+    }
+  ],
+  "expectedFindings": []
+}
