@@ -47,6 +47,27 @@ class PurchaseDocument {
     @Column(name = "uploaded_at", nullable = false)
     Instant uploadedAt;
 
+    @Column(name = "supplier_id")
+    Long supplierId;
+
+    @Column(name = "source_format")
+    String sourceFormat;
+
+    @Column(name = "progress_step")
+    String progressStep;
+
+    @Column(name = "failure_message")
+    String failureMessage;
+
+    @Column(name = "duplicate_decision")
+    String duplicateDecision;
+
+    @Column(name = "auto_approved", nullable = false)
+    boolean autoApproved;
+
+    @Column(name = "referenced_document_id")
+    Long referencedDocumentId;
+
     @Version
     long version;
 

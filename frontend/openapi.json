@@ -5,7 +5,7 @@
     "version" : "v0"
   },
   "servers" : [ {
-    "url" : "http://127.0.0.1:45297",
+    "url" : "http://127.0.0.1:38089",
     "description" : "Generated server url"
   } ],
   "paths" : {
@@ -147,6 +147,121 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/lines/{lineId}" : {
+      "put" : {
+        "tags" : [ "review" ],
+        "operationId" : "updateLine",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "lineId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LineInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "review" ],
+        "operationId" : "deleteLine",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "lineId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/header" : {
+      "put" : {
+        "tags" : [ "review" ],
+        "operationId" : "updateHeader",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HeaderInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
           }
         }
       }
@@ -391,6 +506,308 @@
         }
       }
     },
+    "/api/documents/{id}/reprocess" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "reprocessDocument",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/reject" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "rejectDocument",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/duplicate-decision" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "decideDuplicate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DuplicateDecisionInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/supplier" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "chooseSupplier",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SupplierChoiceInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/supplier/iban" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "adoptIban",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/lines" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "addLine",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LineInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/ingredients" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "createIngredientForLine",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewIngredientInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/draft/acknowledgements" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "acknowledgeFinding",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AckInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/approve" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "approveDocument",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveInput"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/{id}" : {
       "get" : {
         "tags" : [ "documents" ],
@@ -411,6 +828,33 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DocumentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/review" : {
+      "get" : {
+        "tags" : [ "review" ],
+        "operationId" : "getReview",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
                 }
               }
             }
@@ -612,25 +1056,71 @@
         },
         "required" : [ "baseUnit", "baseUnitLocked", "densityKgPerL", "id", "name", "pieceWeightKg" ]
       },
-      "UploadResult" : {
+      "LineInput" : {
         "type" : "object",
         "properties" : {
-          "fileName" : {
+          "articleNumber" : {
             "type" : "string"
           },
-          "outcome" : {
-            "type" : "string",
-            "enum" : [ "CREATED", "DUPLICATE", "REJECTED" ]
+          "description" : {
+            "type" : "string"
           },
-          "documentId" : {
+          "quantity" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "packageCount" : {
+            "type" : "number"
+          },
+          "packageContent" : {
+            "type" : "number"
+          },
+          "packageUnit" : {
+            "type" : "string",
+            "pattern" : "g|kg|ml|l|Stk"
+          },
+          "netUnitPrice" : {
+            "type" : "number"
+          },
+          "netTotalPrice" : {
+            "type" : "number"
+          },
+          "grossUnitPrice" : {
+            "type" : "number"
+          },
+          "grossTotalPrice" : {
+            "type" : "number"
+          },
+          "taxRate" : {
+            "type" : "number"
+          },
+          "kind" : {
+            "type" : "string",
+            "pattern" : "GOODS|DEPOSIT|DEPOSIT_RETURN|DISCOUNT|FEE|NON_FOOD"
+          },
+          "ingredientId" : {
             "type" : "integer",
             "format" : "int64"
           },
-          "message" : {
-            "type" : "string"
+          "discountTargetId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "discountTargetConfirmed" : {
+            "type" : "boolean"
+          },
+          "creditKind" : {
+            "type" : "string",
+            "pattern" : "RETURN|PRICE_REDUCTION"
+          },
+          "originLineItemId" : {
+            "type" : "integer",
+            "format" : "int64"
           }
         },
-        "required" : [ "documentId", "fileName", "message", "outcome" ]
+        "required" : [ "kind" ]
       },
       "DocumentSummary" : {
         "type" : "object",
@@ -671,9 +1161,479 @@
           "uploadedAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "sourceFormat" : {
+            "type" : "string"
+          },
+          "progressStep" : {
+            "type" : "string"
+          },
+          "failureMessage" : {
+            "type" : "string"
+          },
+          "autoApproved" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "documentDate", "documentNumber", "documentType", "fileSha256", "id", "mediaType", "originalName", "status", "supplierName", "totalGross", "uploadedAt" ]
+        "required" : [ "autoApproved", "documentDate", "documentNumber", "documentType", "failureMessage", "fileSha256", "id", "mediaType", "originalName", "progressStep", "sourceFormat", "status", "supplierName", "totalGross", "uploadedAt" ]
+      },
+      "Finding" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "LINE_TOTAL_MISMATCH", "SUM_MISMATCH", "TAX_ROUNDING_DEVIATION", "TAX_MISMATCH", "GROSS_MISMATCH", "HEADER_MISSING", "DUPLICATE_INVOICE_NUMBER", "MULTIPLE_DOCUMENTS", "NO_INGREDIENT", "PACKAGE_CONTENT_MISSING", "CONVERSION_MISSING", "ORIGIN_MISSING", "ORIGIN_LINE_UNMATCHED", "LLM_PROPOSAL", "DISCOUNT_LINK_PROPOSED", "SOURCE_NOT_VERIFIED", "PRICE_OUTLIER", "IBAN_CHANGED", "PROMPT_INJECTION_TEXT", "NEW_SUPPLIER", "INVOICE_DISCOUNT_DISTRIBUTED", "HEADER_ONLY_XML", "GROSS_ONLY_PRICES", "EXTRACTION_UNAVAILABLE" ]
+          },
+          "severity" : {
+            "type" : "string",
+            "enum" : [ "BLOCKING", "WARNING", "INFO" ]
+          },
+          "lineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "position" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "acknowledged" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "acknowledged", "code", "lineId", "message", "position", "severity" ]
+      },
+      "ReviewCounts" : {
+        "type" : "object",
+        "properties" : {
+          "blocking" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "warnings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unseenWarnings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "infos" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "blocking", "infos", "unseenWarnings", "warnings" ]
+      },
+      "ReviewExtraction" : {
+        "type" : "object",
+        "properties" : {
+          "sourceFormat" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "notices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "model", "notices", "sourceFormat" ]
+      },
+      "ReviewHeader" : {
+        "type" : "object",
+        "properties" : {
+          "documentType" : {
+            "type" : "string"
+          },
+          "supplierName" : {
+            "type" : "string"
+          },
+          "supplierVatId" : {
+            "type" : "string"
+          },
+          "supplierIban" : {
+            "type" : "string"
+          },
+          "documentNumber" : {
+            "type" : "string"
+          },
+          "documentDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "deliveryDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "paymentTerms" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "totalNet" : {
+            "type" : "number"
+          },
+          "totalTax" : {
+            "type" : "number"
+          },
+          "totalGross" : {
+            "type" : "number"
+          },
+          "referencedDocumentNumber" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "currency", "deliveryDate", "documentDate", "documentNumber", "documentType", "dueDate", "paymentTerms", "referencedDocumentNumber", "supplierIban", "supplierName", "supplierVatId", "totalGross", "totalNet", "totalTax" ]
+      },
+      "ReviewLine" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "position" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "articleNumber" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "packageCount" : {
+            "type" : "number"
+          },
+          "packageContent" : {
+            "type" : "number"
+          },
+          "packageUnit" : {
+            "type" : "string"
+          },
+          "netUnitPrice" : {
+            "type" : "number"
+          },
+          "netTotalPrice" : {
+            "type" : "number"
+          },
+          "grossUnitPrice" : {
+            "type" : "number"
+          },
+          "grossTotalPrice" : {
+            "type" : "number"
+          },
+          "taxRate" : {
+            "type" : "number"
+          },
+          "netDerived" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "ingredientId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ingredientName" : {
+            "type" : "string"
+          },
+          "assignmentSource" : {
+            "type" : "string"
+          },
+          "newIngredientName" : {
+            "type" : "string"
+          },
+          "newIngredientBaseUnit" : {
+            "type" : "string"
+          },
+          "discountTargetId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "discountTargetConfirmed" : {
+            "type" : "boolean"
+          },
+          "creditKind" : {
+            "type" : "string"
+          },
+          "originLineItemId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "sourcePage" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sourceText" : {
+            "type" : "string"
+          },
+          "baseQuantity" : {
+            "type" : "number"
+          },
+          "baseUnit" : {
+            "type" : "string"
+          },
+          "effectiveAmount" : {
+            "type" : "number"
+          },
+          "normalizedPrice" : {
+            "type" : "number"
+          },
+          "calculationPrice" : {
+            "type" : "number"
+          },
+          "severity" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "articleNumber", "assignmentSource", "baseQuantity", "baseUnit", "calculationPrice", "creditKind", "description", "discountTargetConfirmed", "discountTargetId", "effectiveAmount", "grossTotalPrice", "grossUnitPrice", "id", "ingredientId", "ingredientName", "kind", "netDerived", "netTotalPrice", "netUnitPrice", "newIngredientBaseUnit", "newIngredientName", "normalizedPrice", "originLineItemId", "packageContent", "packageCount", "packageUnit", "position", "quantity", "severity", "sourcePage", "sourceText", "taxRate", "unit" ]
+      },
+      "ReviewSupplier" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "knownIbans" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "known" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "known", "knownIbans", "name" ]
+      },
+      "ReviewTax" : {
+        "type" : "object",
+        "properties" : {
+          "rate" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          },
+          "tax" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "net", "rate", "tax" ]
+      },
+      "ReviewView" : {
+        "type" : "object",
+        "properties" : {
+          "document" : {
+            "$ref" : "#/components/schemas/DocumentSummary"
+          },
+          "revisionId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "revisionNumber" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "editable" : {
+            "type" : "boolean"
+          },
+          "header" : {
+            "$ref" : "#/components/schemas/ReviewHeader"
+          },
+          "taxBreakdown" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewTax"
+            }
+          },
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewLine"
+            }
+          },
+          "findings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Finding"
+            }
+          },
+          "counts" : {
+            "$ref" : "#/components/schemas/ReviewCounts"
+          },
+          "supplier" : {
+            "$ref" : "#/components/schemas/ReviewSupplier"
+          },
+          "extraction" : {
+            "$ref" : "#/components/schemas/ReviewExtraction"
+          },
+          "edited" : {
+            "type" : "boolean"
+          },
+          "duplicateOfDocumentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "duplicateDecision" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "counts", "document", "duplicateDecision", "duplicateOfDocumentId", "editable", "edited", "extraction", "findings", "header", "lines", "revisionId", "revisionNumber", "supplier", "taxBreakdown" ]
+      },
+      "HeaderInput" : {
+        "type" : "object",
+        "properties" : {
+          "documentType" : {
+            "type" : "string",
+            "pattern" : "INVOICE|CREDIT_NOTE|RECEIPT"
+          },
+          "supplierName" : {
+            "type" : "string"
+          },
+          "supplierVatId" : {
+            "type" : "string"
+          },
+          "supplierIban" : {
+            "type" : "string"
+          },
+          "documentNumber" : {
+            "type" : "string"
+          },
+          "documentDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "deliveryDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "dueDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "paymentTerms" : {
+            "type" : "string"
+          },
+          "totalNet" : {
+            "type" : "number"
+          },
+          "totalTax" : {
+            "type" : "number"
+          },
+          "totalGross" : {
+            "type" : "number"
+          },
+          "referencedDocumentNumber" : {
+            "type" : "string"
+          },
+          "taxBreakdown" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewTax"
+            }
+          }
+        }
+      },
+      "UploadResult" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "DUPLICATE", "REJECTED" ]
+          },
+          "documentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "documentId", "fileName", "message", "outcome" ]
+      },
+      "DuplicateDecisionInput" : {
+        "type" : "object",
+        "properties" : {
+          "decision" : {
+            "type" : "string",
+            "pattern" : "DISCARD|NOT_DUPLICATE"
+          }
+        },
+        "required" : [ "decision" ]
+      },
+      "SupplierChoiceInput" : {
+        "type" : "object",
+        "properties" : {
+          "supplierId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "create" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NewIngredientInput" : {
+        "type" : "object",
+        "properties" : {
+          "lineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "ingredient" : {
+            "$ref" : "#/components/schemas/IngredientInput"
+          }
+        },
+        "required" : [ "ingredient", "lineId" ]
+      },
+      "AckInput" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "LINE_TOTAL_MISMATCH", "SUM_MISMATCH", "TAX_ROUNDING_DEVIATION", "TAX_MISMATCH", "GROSS_MISMATCH", "HEADER_MISSING", "DUPLICATE_INVOICE_NUMBER", "MULTIPLE_DOCUMENTS", "NO_INGREDIENT", "PACKAGE_CONTENT_MISSING", "CONVERSION_MISSING", "ORIGIN_MISSING", "ORIGIN_LINE_UNMATCHED", "LLM_PROPOSAL", "DISCOUNT_LINK_PROPOSED", "SOURCE_NOT_VERIFIED", "PRICE_OUTLIER", "IBAN_CHANGED", "PROMPT_INJECTION_TEXT", "NEW_SUPPLIER", "INVOICE_DISCOUNT_DISTRIBUTED", "HEADER_ONLY_XML", "GROSS_ONLY_PRICES", "EXTRACTION_UNAVAILABLE" ]
+          },
+          "lineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "ApproveInput" : {
+        "type" : "object",
+        "properties" : {
+          "confirmUnseenWarnings" : {
+            "type" : "boolean"
+          }
+        }
       },
       "AuditEntry" : {
         "type" : "object",

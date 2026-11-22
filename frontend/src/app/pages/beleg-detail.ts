@@ -20,7 +20,7 @@ import { statusLabel } from '../shared/status';
         <div><span class="muted">Brutto</span> {{ (d.totalGross | currency: 'EUR') || '–' }}</div>
         <div><span class="muted">Datei</span> {{ d.originalName }}</div>
         <div><span class="muted">Hochgeladen</span> {{ d.uploadedAt | date: 'dd.MM.yyyy HH:mm' }}</div>
-        <div><a [routerLink]="['/protokoll']" [queryParams]="{ objectType: 'PurchaseDocument', objectId: d.id }">Verlauf</a></div>
+        <div><a [routerLink]="['/pruefung', d.id]">Positionen und Prüfung</a> · <a [routerLink]="['/protokoll']" [queryParams]="{ objectType: 'PurchaseDocument', objectId: d.id }">Verlauf</a></div>
       </div>
       <app-original-viewer [documentId]="d.id" [mediaType]="d.mediaType" />
     } @else if (error()) {
