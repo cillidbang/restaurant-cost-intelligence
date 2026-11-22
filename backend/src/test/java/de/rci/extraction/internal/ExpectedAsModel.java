@@ -38,6 +38,11 @@ public class ExpectedAsModel implements LlmClient {
     @SuppressWarnings("unchecked")
     public <T> Response<T> complete(Request request, Class<T> type) {
         try {
+            if (type != LlmDocument.class) {
+                // Zuordnungsanfragen (Stufe B): ohne Vorschlag antworten
+                String empty = "{\"matches\":[]}";
+                return new Response<>(JsonMapper.builder().build().readValue(empty, type), empty, "expected-as-model");
+            }
             Path pdf = bySha.get(request.key().substring(0, 64));
             var expected = ExpectedDocument.load(Path.of(pdf.toString().replaceAll("\\.[a-z]+$", ".expected.json")));
             var layer = TextLayer.read(Files.readAllBytes(pdf));

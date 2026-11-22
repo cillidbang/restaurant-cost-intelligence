@@ -172,7 +172,7 @@ class DraftFactory {
             }
             rev.lines.add(l);
         }
-        if (rev.supplierId != null) {
+        {
             List<LineToMatch> goods = rev.lines.stream().filter(l -> "GOODS".equals(l.kind))
                     .map(l -> new LineToMatch(l.position, l.articleNumber, l.description, l.unit)).toList();
             Map<Integer, LineItem> byPosition = new HashMap<>();
