@@ -1,0 +1,142 @@
+{
+  "file": "13-adria-feinkost-fracht.pdf",
+  "sha256": "ecaf5d21e84dd17ac8d5c57676b4d8ffcb8e10c9686fcec4437a6af95d55ae33",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Importeur Balkan-Spezialitäten",
+    "Fracht",
+    "Mindermengenzuschlag",
+    "Gebinde in g/ml"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "AF-2026-0419",
+    "invoiceDate": "2026-10-21",
+    "deliveryDate": null,
+    "dueDate": "2026-11-04",
+    "paymentTerms": "Zahlbar innerhalb 14 Tagen ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Adria Feinkost Import GmbH",
+      "vatId": "DE319876543",
+      "iban": "DE20700202700015975310"
+    },
+    "currency": "EUR",
+    "totalNet": "201.86",
+    "totalTax": "16.53",
+    "totalGross": "218.39",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "181.86",
+        "tax": "12.73"
+      },
+      {
+        "rate": 19,
+        "net": "20.00",
+        "tax": "3.80"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "AJ680M",
+      "rawDescription": "Ajvar mild 12x680g Glas",
+      "quantity": "2",
+      "rawUnit": "Krt",
+      "packageCount": "12",
+      "packageContent": "680",
+      "packageUnit": "g",
+      "netUnitPrice": "35.88",
+      "netTotalPrice": "71.76",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Ajvar",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "KJ500",
+      "rawDescription": "Kajmak 500g Becher",
+      "quantity": "10",
+      "rawUnit": "Bch",
+      "packageCount": "1",
+      "packageContent": "500",
+      "packageUnit": "g",
+      "netUnitPrice": "4.95",
+      "netTotalPrice": "49.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Kajmak",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "SR900",
+      "rawDescription": "Weißkäse in Salzlake 900g",
+      "quantity": "6",
+      "rawUnit": "Ds",
+      "packageCount": "1",
+      "packageContent": "900",
+      "packageUnit": "g",
+      "netUnitPrice": "6.90",
+      "netTotalPrice": "41.40",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Weißkäse (Sirene)",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "PP720",
+      "rawDescription": "Feferoni eingelegt 720ml Glas",
+      "quantity": "6",
+      "rawUnit": "Gl",
+      "packageCount": "1",
+      "packageContent": "720",
+      "packageUnit": "ml",
+      "netUnitPrice": "3.20",
+      "netTotalPrice": "19.20",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Peperoni eingelegt",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": null,
+      "rawDescription": "Frachtkostenpauschale",
+      "quantity": "1",
+      "rawUnit": "PS",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "12.50",
+      "netTotalPrice": "12.50",
+      "taxRate": 19,
+      "kind": "FEE",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": null,
+      "rawDescription": "Mindermengenzuschlag (Bestellwert < 150 €)",
+      "quantity": "1",
+      "rawUnit": "PS",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "7.50",
+      "netTotalPrice": "7.50",
+      "taxRate": 19,
+      "kind": "FEE",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

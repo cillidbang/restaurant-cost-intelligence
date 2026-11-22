@@ -1,0 +1,124 @@
+{
+  "file": "02-grossmarkt-text-preisanstieg.pdf",
+  "sha256": "a1fa624ed6179097c25f1bf08c1605b53699cf5861eecc5e2d93c1714dc96fd0",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Preisanstieg ggü. 01 (Zwiebel +12 %, Tomate +9 %)",
+    "Grillkohle als Non-Food"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "RE 2026-112087",
+    "invoiceDate": "2026-11-06",
+    "deliveryDate": "2026-11-06",
+    "dueDate": "2026-11-20",
+    "paymentTerms": "Zahlbar innerhalb 14 Tagen ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gastro Großmarkt Süd GmbH & Co. KG",
+      "vatId": "DE811234561",
+      "iban": "DE12701500000012345678"
+    },
+    "currency": "EUR",
+    "totalNet": "208.14",
+    "totalTax": "20.29",
+    "totalGross": "228.43",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "160.44",
+        "tax": "11.23"
+      },
+      {
+        "rate": 19,
+        "net": "47.70",
+        "tax": "9.06"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "100231",
+      "rawDescription": "ZWIEBEL GELB 10KG",
+      "quantity": "2",
+      "rawUnit": "SCK",
+      "packageCount": "1",
+      "packageContent": "10",
+      "packageUnit": "kg",
+      "netUnitPrice": "32.50",
+      "netTotalPrice": "65.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zwiebel",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "100877",
+      "rawDescription": "TOMATEN ROMA 6KG KI",
+      "quantity": "2",
+      "rawUnit": "KI",
+      "packageCount": "1",
+      "packageContent": "6",
+      "packageUnit": "kg",
+      "netUnitPrice": "18.90",
+      "netTotalPrice": "37.80",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomate",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "204410",
+      "rawDescription": "OLIVENOEL EXTRA VERG. 5L KAN",
+      "quantity": "1",
+      "rawUnit": "KAN",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "l",
+      "netUnitPrice": "44.50",
+      "netTotalPrice": "44.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Olivenöl",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "305120",
+      "rawDescription": "SAHNE 30% KRT 6X1L",
+      "quantity": "1",
+      "rawUnit": "KRT",
+      "packageCount": "6",
+      "packageContent": "1",
+      "packageUnit": "l",
+      "netUnitPrice": "13.14",
+      "netTotalPrice": "13.14",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Sahne",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "900520",
+      "rawDescription": "GRILLKOHLE BUCHE 10KG",
+      "quantity": "3",
+      "rawUnit": "SCK",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "15.90",
+      "netTotalPrice": "47.70",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

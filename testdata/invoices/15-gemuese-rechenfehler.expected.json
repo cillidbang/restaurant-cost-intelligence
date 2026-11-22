@@ -1,0 +1,109 @@
+{
+  "file": "15-gemuese-rechenfehler.pdf",
+  "sha256": "6e01f61db0bb8e1148d4411e626de0104e5156edb03d425ced9e320ad49f49cd",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "absichtlicher Rechenfehler (3 x 6,90 = 20,70, gedruckt 21,70)",
+    "auffällig niedriger Tomatenpreis"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "4802/26",
+    "invoiceDate": "2026-10-26",
+    "deliveryDate": null,
+    "dueDate": null,
+    "paymentTerms": "Sofort zahlbar ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gemüse Huber e.K.",
+      "vatId": "DE298765432",
+      "iban": "DE45701600000000471100"
+    },
+    "currency": "EUR",
+    "totalNet": "45.00",
+    "totalTax": "3.15",
+    "totalGross": "48.15",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "45.00",
+        "tax": "3.15"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "G12",
+      "rawDescription": "Gurken Schlange",
+      "quantity": "10",
+      "rawUnit": "Stk",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "0.55",
+      "netTotalPrice": "5.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Gurke",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "T31",
+      "rawDescription": "Tomaten Roma 6kg Kiste",
+      "quantity": "3",
+      "rawUnit": "Kiste",
+      "packageCount": "1",
+      "packageContent": "6",
+      "packageUnit": "kg",
+      "netUnitPrice": "6.90",
+      "netTotalPrice": "21.70",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomate",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "K31",
+      "rawDescription": "Petersilie glatt Bund",
+      "quantity": "10",
+      "rawUnit": "Bd",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "0.79",
+      "netTotalPrice": "7.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Petersilie",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "Z10",
+      "rawDescription": "Zitronen 5kg Kiste",
+      "quantity": "1",
+      "rawUnit": "Kiste",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "kg",
+      "netUnitPrice": "9.90",
+      "netTotalPrice": "9.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zitrone",
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": [
+    {
+      "code": "LINE_TOTAL_MISMATCH",
+      "position": 2,
+      "detail": "3 x 6,90 = 20,70, gedruckt 21,70; Rechnungssummen basieren auf dem gedruckten Wert"
+    }
+  ]
+}

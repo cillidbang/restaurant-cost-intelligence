@@ -1,0 +1,102 @@
+{
+  "file": "06-metzger-foto.jpg",
+  "sha256": "1ef6f93139c51f5f25c6ef4dc95db253b152a400a8e695e3e0e522abdd8a8188",
+  "format": "PHOTO_JPG",
+  "covers": [
+    "Handyfoto (Perspektive, ungleichmäßiges Licht, JPEG)",
+    "Metzger"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "26-0902",
+    "invoiceDate": "2026-10-29",
+    "deliveryDate": null,
+    "dueDate": "2026-11-08",
+    "paymentTerms": "Zahlbar innerhalb 10 Tagen netto.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Metzgerei Brandl GmbH",
+      "vatId": "DE176543210",
+      "iban": "DE89702501500007654321"
+    },
+    "currency": "EUR",
+    "totalNet": "341.91",
+    "totalTax": "23.93",
+    "totalGross": "365.84",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "341.91",
+        "tax": "23.93"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "1010",
+      "rawDescription": "Rinderhackfleisch",
+      "quantity": "10.800",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "9.95",
+      "netTotalPrice": "107.46",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Rinderhackfleisch",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "3300",
+      "rawDescription": "Cevapcici roh à 50g",
+      "quantity": "300",
+      "rawUnit": "Stk",
+      "packageCount": "1",
+      "packageContent": "50",
+      "packageUnit": "g",
+      "netUnitPrice": "0.42",
+      "netTotalPrice": "126.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Cevapcici roh",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "5020",
+      "rawDescription": "Hähnchenbrustfilet frisch",
+      "quantity": "6.250",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "10.90",
+      "netTotalPrice": "68.13",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Hähnchenbrust",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "5100",
+      "rawDescription": "Sudzuk Rindswurst",
+      "quantity": "2.400",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "16.80",
+      "netTotalPrice": "40.32",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Sudzuk",
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}
