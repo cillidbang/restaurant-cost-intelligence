@@ -4,6 +4,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'eingang' },
   { path: 'eingang', title: 'Eingang', loadComponent: () => import('./pages/eingang').then((m) => m.Eingang) },
   { path: 'belege', title: 'Belege', loadComponent: () => import('./pages/belege').then((m) => m.Belege) },
+  { path: 'pruefung/:id', title: 'Prüfung', loadComponent: () => import('./pages/pruefung').then((m) => m.Pruefung) },
   { path: 'belege/:id', title: 'Beleg', loadComponent: () => import('./pages/beleg-detail').then((m) => m.BelegDetail) },
   { path: 'zutaten', title: 'Zutaten', loadComponent: () => import('./pages/zutaten').then((m) => m.Zutaten) },
   { path: 'supplier', title: 'Supplier', loadComponent: () => import('./pages/supplier').then((m) => m.Supplier) },

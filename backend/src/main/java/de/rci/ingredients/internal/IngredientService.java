@@ -12,6 +12,7 @@ import de.rci.shared.NotFoundException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,13 +21,16 @@ import org.springframework.transaction.annotation.Transactional;
 class IngredientService implements Ingredients {
 
     private final IngredientRepository repository;
-    private final List<IngredientUsage> usages;
+    private final ObjectProvider<IngredientUsage> usages;
     private final AuditLog auditLog;
+    private final AliasService aliases;
 
-    IngredientService(IngredientRepository repository, List<IngredientUsage> usages, AuditLog auditLog) {
+    IngredientService(IngredientRepository repository, ObjectProvider<IngredientUsage> usages, AuditLog auditLog,
+            AliasService aliases) {
         this.repository = repository;
         this.usages = usages;
         this.auditLog = auditLog;
+        this.aliases = aliases;
     }
 
     @Override
@@ -61,12 +65,13 @@ class IngredientService implements Ingredients {
     @Override
     public void delete(long id) {
         Ingredient i = load(id);
-        for (IngredientUsage usage : usages) {
+        for (IngredientUsage usage : usages.orderedStream().toList()) {
             usage.usage(id).ifPresent(reason -> {
                 throw new BusinessRuleException("„" + i.name + "“ kann nicht gelöscht werden: " + reason + ".");
             });
         }
         IngredientView before = view(i);
+        aliases.deleteForIngredient(id);
         repository.delete(i);
         auditLog.record("INGREDIENT_DELETED", "Ingredient", id, before, null, Actor.USER);
     }
@@ -114,7 +119,7 @@ class IngredientService implements Ingredients {
     }
 
     private IngredientView view(Ingredient i) {
-        boolean locked = i.id != null && usages.stream().anyMatch(u -> u.locksBaseUnit(i.id));
+        boolean locked = i.id != null && usages.orderedStream().anyMatch(u -> u.locksBaseUnit(i.id));
         return i.view(locked);
     }
 }

@@ -24,7 +24,9 @@ server:
 jobrunr:
   background-job-server:
     enabled: true
-    worker-count: 2
+    # höchstens 2 Belege gleichzeitig (FR-DOC-2)
+    worker-count: ${RCI_MAX_PARALLEL_JOBS:2}
+    poll-interval-in-seconds: 5
   dashboard:
     enabled: false
 
@@ -40,5 +42,7 @@ management:
         include: health
 
 rci:
+  processing:
+    retry-backoff: PT2S
   files:
     root: ${RCI_FILES_ROOT:./data/files}

@@ -15,12 +15,16 @@ import { statusLabel } from '../shared/status';
       <tbody>
         @for (d of documents(); track d.id) {
           <tr>
-            <td><a [routerLink]="['/belege', d.id]">{{ d.supplierName || '–' }}</a></td>
+            <td><a [routerLink]="link(d)">{{ d.supplierName || '–' }}</a></td>
             <td>{{ d.documentNumber || '–' }}</td>
             <td>{{ d.documentDate | date: 'dd.MM.yyyy' }}</td>
             <td class="num">{{ d.totalGross | currency: 'EUR' }}</td>
-            <td><span class="status {{ d.status }}">{{ label(d.status) }}</span></td>
-            <td><a [routerLink]="['/belege', d.id]">{{ d.originalName }}</a></td>
+            <td><span class="status {{ d.status }}">{{ label(d.status) }}</span>
+              @if (d.status === 'PROCESSING' || d.status === 'UPLOADED') { <span class="muted step">{{ d.progressStep }}</span> }
+              @if (d.status === 'FAILED') { <span class="step fail">{{ d.failureMessage }}</span> }
+              @if (d.autoApproved) { <span class="muted step">automatisch</span> }
+            </td>
+            <td><a [routerLink]="link(d)">{{ d.originalName }}</a></td>
             <td>{{ d.uploadedAt | date: 'dd.MM.yyyy HH:mm' }}</td>
           </tr>
         } @empty {
@@ -34,10 +38,15 @@ import { statusLabel } from '../shared/status';
     .status.FAILED, .status.REJECTED { background: var(--red-bg); color: var(--red); }
     .status.IN_REVIEW { background: var(--yellow-bg); color: var(--yellow); }
     .status.APPROVED { background: var(--green-bg); color: var(--green); }
+    .step { display: block; font-size: 12px; } .fail { color: var(--red); }
   `,
 })
 export class DocumentTable {
   readonly documents = input.required<DocumentSummary[]>();
   readonly empty = input('Keine Belege.');
   protected readonly label = statusLabel;
+
+  protected link(d: DocumentSummary): (string | number)[] {
+    return d.status === 'APPROVED' || d.status === 'REJECTED' ? ['/belege', d.id] : ['/pruefung', d.id];
+  }
 }

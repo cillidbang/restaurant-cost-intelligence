@@ -1,0 +1,36 @@
+.review { display: grid; grid-template-columns: minmax(300px, 32%) 1fr; gap: 16px; align-items: start; }
+.original { position: sticky; top: 0; }
+.work { min-width: 0; }
+.title h1 { margin: 4px 0 0; }
+.title { margin-bottom: 10px; }
+.counts { display: flex; gap: 8px; margin-bottom: 6px; }
+.finding { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
+.finding.done, .finding-row.done { opacity: .6; }
+.supplier-pick { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.header { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; border: 0; padding: 8px 0; margin: 0; }
+.header label { font-size: 11px; color: var(--mute); display: flex; flex-direction: column; }
+.header label.wide { grid-column: span 2; }
+.header input, .header select, .header textarea { font-size: 13px; color: var(--ink); }
+summary { cursor: pointer; }
+.lines { overflow-x: auto; background: var(--panel); border-radius: 8px; padding: 6px; }
+.lines table td { padding: 3px 4px; vertical-align: middle; }
+.lines input { font-size: 13px; padding: 2px 4px; }
+.desc input { width: 180px; display: block; }
+.desc .muted { font-size: 11px; }
+.qty .n { width: 64px; } .qty .u { width: 48px; }
+.pkg { white-space: nowrap; } .pkg .c { width: 46px; }
+.m { width: 74px; } .r { width: 40px; }
+.ing select { max-width: 190px; }
+select.proposal { border-color: var(--yellow); background: var(--yellow-bg); }
+select.target { display: block; margin-top: 2px; font-size: 12px; }
+tr.sel > td { background: #f3f7ff; }
+tr.detail td { background: #fafafc; font-size: 13px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+.dot.BLOCKING { background: var(--red); } .dot.WARNING { background: #f0a400; } .dot.INFO { background: var(--green); }
+button.small { padding: 2px 8px; font-size: 12px; }
+form.inline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.footer { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); margin-top: 12px; }
+.spacer { flex: 1; }
+.banner { padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; }
+.banner.ok { background: var(--green-bg); color: var(--green); }
+.banner.no { background: var(--red-bg); color: var(--red); }

@@ -69,14 +69,16 @@ class DocumentController {
     ResponseEntity<byte[]> getDocumentFile(@PathVariable long id) {
         StoredFile file = documents.file(id);
         boolean xml = file.mediaType().contains("xml");
-        return ResponseEntity.ok()
+        var response = ResponseEntity.ok()
                 .contentType(xml ? new MediaType("text", "plain", java.nio.charset.StandardCharsets.UTF_8)
                         : MediaType.parseMediaType(file.mediaType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.inline().filename(file.originalName(), java.nio.charset.StandardCharsets.UTF_8)
                                 .build().toString())
-                .header("X-Content-Type-Options", "nosniff")
-                .header("Content-Security-Policy", xml ? "sandbox; default-src 'none'" : "default-src 'self'")
-                .body(documents.content(id));
+                .header("X-Content-Type-Options", "nosniff");
+        if (xml) {
+            response.header("Content-Security-Policy", "sandbox; default-src 'none'");
+        }
+        return response.body(documents.content(id));
     }
 }

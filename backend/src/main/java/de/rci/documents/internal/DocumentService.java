@@ -112,7 +112,8 @@ class DocumentService implements Documents {
         StoredFile f = fileStore.find(d.fileSha256).orElse(null);
         return new DocumentSummary(d.id, d.fileSha256, f == null ? null : f.originalName(),
                 f == null ? null : f.mediaType(), d.status, d.documentType, d.documentNumber, d.documentDate,
-                d.supplierName, d.totalGross, d.uploadedAt);
+                d.supplierName, d.totalGross, d.uploadedAt, d.sourceFormat, d.progressStep, d.failureMessage,
+                d.autoApproved);
     }
 
     private Specification<PurchaseDocument> specification(DocumentQuery q) {

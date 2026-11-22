@@ -21,6 +21,10 @@ export interface DocumentSummary {
     supplierName: string;
     totalGross: number;
     uploadedAt: string;
+    sourceFormat: string;
+    progressStep: string;
+    failureMessage: string;
+    autoApproved: boolean;
 }
 export namespace DocumentSummary {
     export const StatusEnum = {

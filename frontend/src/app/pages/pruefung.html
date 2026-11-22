@@ -1,0 +1,182 @@
+@if (view(); as v) {
+  <div class="review">
+    <section class="original">
+      <app-original-viewer [documentId]="v.document.id" [mediaType]="v.document.mediaType" />
+    </section>
+
+    <section class="work">
+      <div class="title">
+        <a routerLink="/eingang">← Eingang</a>
+        <h1>{{ v.header?.supplierName || v.document.originalName }}</h1>
+        <span class="muted">{{ v.document.originalName }} · {{ v.extraction?.sourceFormat }}
+          @if (v.revisionNumber && v.revisionNumber > 1) { · Revision {{ v.revisionNumber }} }</span>
+      </div>
+
+      @if (v.document.status === 'UPLOADED' || v.document.status === 'PROCESSING') {
+        <div class="card">{{ v.document.progressStep || 'Wartet auf Verarbeitung …' }}</div>
+      } @else if (v.document.status === 'FAILED') {
+        <div class="error">{{ v.document.failureMessage }}</div>
+        <div class="toolbar"><button (click)="reprocess()">Erneut verarbeiten</button><button class="danger" (click)="reject()">Ablehnen</button></div>
+      } @else if (v.document.status === 'APPROVED') {
+        <div class="banner ok">Freigegeben{{ v.document.autoApproved ? ' (automatisch)' : '' }}. Preise und Aliase sind gespeichert.</div>
+      } @else if (v.document.status === 'REJECTED') {
+        <div class="banner no">Abgelehnt. Es wurden keine Preise gespeichert.</div>
+      }
+
+      @if (error()) { <div class="error">{{ error() }}</div> }
+
+      @if (v.header) {
+        <div class="card">
+          <div class="counts">
+            <span class="sev BLOCKING">{{ v.counts.blocking }} blockierend</span>
+            <span class="sev WARNING">{{ v.counts.unseenWarnings }} Warnungen offen</span>
+            <span class="sev INFO">{{ v.counts.infos }} Hinweise</span>
+          </div>
+          @for (f of docFindings(); track $index) {
+            <div class="finding" [class.done]="!isOpen(f)">
+              <span class="sev {{ f.severity }}">{{ severityLabel[f.severity] }}</span>
+              <span>{{ f.message }}</span>
+              @if (v.editable) {
+                @for (a of actions(f); track a.label) {
+                  <button class="small" [class.primary]="a.primary" (click)="act(f, a)" [disabled]="busy()">{{ a.label }}</button>
+                }
+              }
+            </div>
+          }
+          @if (v.editable && v.header.supplierName !== undefined && !v.supplier) {
+            <div class="supplier-pick">
+              <span class="muted">oder vorhandenen Supplier wählen:</span>
+              <select [(ngModel)]="chosenSupplier">
+                <option [ngValue]="null">–</option>
+                @for (s of suppliers(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+              </select>
+              <button class="small" (click)="chooseSupplier()" [disabled]="!chosenSupplier">Zuordnen</button>
+            </div>
+          }
+        </div>
+
+        <details class="card" [open]="v.editable && (v.counts.blocking > 0 && !v.lines.length || !v.header.documentNumber)">
+          <summary>Kopfdaten: {{ v.supplier?.name || v.header.supplierName || 'Supplier?' }} · Nr. {{ v.header.documentNumber || '?' }} · {{ v.header.documentDate || '?' }} · brutto {{ fmt(v.header.totalGross) }} €</summary>
+          <fieldset class="header" [disabled]="!v.editable">
+            <label>Belegtyp
+              <select [(ngModel)]="header['documentType']">
+                <option value="INVOICE">Rechnung</option><option value="CREDIT_NOTE">Gutschrift</option><option value="RECEIPT">Kassenbon</option>
+              </select>
+            </label>
+            <label>Supplier (gedruckt)<input [(ngModel)]="header['supplierName']" /></label>
+            <label>USt-IdNr.<input [(ngModel)]="header['supplierVatId']" /></label>
+            <label>IBAN<input [(ngModel)]="header['supplierIban']" /></label>
+            <label>Belegnummer<input [(ngModel)]="header['documentNumber']" /></label>
+            <label>Belegdatum<input type="date" [(ngModel)]="header['documentDate']" /></label>
+            <label>Lieferdatum<input type="date" [(ngModel)]="header['deliveryDate']" /></label>
+            <label>Fällig<input type="date" [(ngModel)]="header['dueDate']" /></label>
+            <label>Netto<input class="num" [(ngModel)]="header['totalNet']" /></label>
+            <label>Steuer<input class="num" [(ngModel)]="header['totalTax']" /></label>
+            <label>Brutto<input class="num" [(ngModel)]="header['totalGross']" /></label>
+            <label>Bezug (Gutschrift)<input [(ngModel)]="header['referencedDocumentNumber']" /></label>
+            <label class="wide">Steueraufstellung (je Zeile: Satz; Netto; Steuer)<textarea rows="2" [(ngModel)]="header['taxes']"></textarea></label>
+            <label class="wide">Zahlungsbedingungen<input [(ngModel)]="header['paymentTerms']" /></label>
+          </fieldset>
+          @if (v.editable) { <button (click)="saveHeader()" [disabled]="busy()">Kopfdaten speichern</button> }
+        </details>
+
+        <div class="lines">
+          <table class="data">
+            <thead>
+              <tr><th></th><th>Pos</th><th>Bezeichnung</th><th>Art</th><th>Menge</th><th>Gebinde</th><th>Preis</th><th>Betrag</th><th>USt</th><th>Zutat</th><th class="num">€/Basis</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (l of v.lines; track l.id) {
+                <tr [class.sel]="selected() === l.id" (click)="selected.set(l.id)">
+                  <td><span class="dot {{ l.severity ?? 'OK' }}"></span></td>
+                  <td>{{ l.position }}</td>
+                  <td class="desc">
+                    <input [value]="l.description ?? ''" (change)="changeField(l, 'description', $any($event.target).value)" [disabled]="!v.editable" />
+                    @if (l.articleNumber) { <span class="muted">Art. {{ l.articleNumber }}</span> }
+                  </td>
+                  <td>
+                    <select (change)="changeField(l, 'kind', $any($event.target).value)" [disabled]="!v.editable">
+                      @for (k of kinds; track k[0]) { <option [value]="k[0]" [selected]="k[0] === l.kind">{{ k[1] }}</option> }
+                    </select>
+                    @if (l.kind === 'DISCOUNT') {
+                      <select class="target" (change)="changeField(l, 'discountTargetId', $any($event.target).value)" [disabled]="!v.editable" title="Zeilenrabatt gehört zu">
+                        <option value="" [selected]="!l.discountTargetId">Rechnungsrabatt</option>
+                        @for (t of discountTargets(l); track t.id) { <option [value]="t.id" [selected]="t.id === l.discountTargetId">zu Pos. {{ t.position }}</option> }
+                      </select>
+                    }
+                  </td>
+                  <td class="qty">
+                    <input class="num n" [value]="edit(l.quantity)" (change)="changeField(l, 'quantity', $any($event.target).value)" [disabled]="!v.editable" />
+                    <input class="u" [value]="l.unit ?? ''" (change)="changeField(l, 'unit', $any($event.target).value)" [disabled]="!v.editable" placeholder="Einh." />
+                  </td>
+                  <td class="pkg">
+                    @if (l.kind === 'GOODS') {
+                      <input class="num c" [value]="edit(l.packageCount)" (change)="changeField(l, 'packageCount', $any($event.target).value)" [disabled]="!v.editable" placeholder="1" title="Anzahl" />×
+                      <input class="num c" [value]="edit(l.packageContent)" (change)="changeField(l, 'packageContent', $any($event.target).value)" [disabled]="!v.editable" title="Inhalt" />
+                      <select (change)="changeField(l, 'packageUnit', $any($event.target).value)" [disabled]="!v.editable">
+                        <option value=""></option>
+                        @for (u of packageUnits; track u) { <option [value]="u" [selected]="u === l.packageUnit">{{ u }}</option> }
+                      </select>
+                    }
+                  </td>
+                  <td><input class="num m" [value]="edit(l.netUnitPrice ?? l.grossUnitPrice)" (change)="changeField(l, l.netDerived ? 'grossUnitPrice' : 'netUnitPrice', $any($event.target).value)" [disabled]="!v.editable" /></td>
+                  <td><input class="num m" [value]="edit(l.netDerived ? l.grossTotalPrice : l.netTotalPrice)" (change)="changeField(l, l.netDerived ? 'grossTotalPrice' : 'netTotalPrice', $any($event.target).value)" [disabled]="!v.editable" /></td>
+                  <td><input class="num r" [value]="edit(l.taxRate)" (change)="changeField(l, 'taxRate', $any($event.target).value)" [disabled]="!v.editable" /></td>
+                  <td class="ing">
+                    @if (l.kind === 'GOODS') {
+                      <select (change)="changeIngredient(l, $any($event.target).value)" [disabled]="!v.editable" [class.proposal]="l.assignmentSource === 'LLM_PROPOSAL'">
+                        <option value="" [selected]="!l.ingredientId">{{ l.newIngredientName ? 'neu: ' + l.newIngredientName + '?' : '– Zutat –' }}</option>
+                        @for (i of ingredients(); track i.id) { <option [value]="i.id" [selected]="i.id === l.ingredientId">{{ i.name }} ({{ unitLabel[i.baseUnit] }})</option> }
+                        <option value="__new__">+ neue Zutat …</option>
+                      </select>
+                    }
+                  </td>
+                  <td class="num">
+                    @if (l.normalizedPrice != null) { {{ l.normalizedPrice | number: '1.2-4' }} €/{{ unitLabel[l.baseUnit!] }} }
+                  </td>
+                  <td>@if (v.editable) { <button class="small danger" title="Position löschen" (click)="deleteLine(l)">✕</button> }</td>
+                </tr>
+                @if (newIngredient()?.lineId === l.id) {
+                  <tr class="detail"><td colspan="12">
+                    <form class="inline" (ngSubmit)="createIngredient()">
+                      Neue Zutat: <input name="n" [(ngModel)]="newIngredient()!.name" required />
+                      Basiseinheit
+                      <select name="b" [(ngModel)]="newIngredient()!.baseUnit"><option value="KG">kg</option><option value="L">l</option><option value="PIECE">Stück</option></select>
+                      <button class="primary small" type="submit">Anlegen und zuordnen</button>
+                      <button class="small" type="button" (click)="newIngredient.set(null)">Abbrechen</button>
+                      <span class="muted">Vorhandene ähnliche: {{ similar(newIngredient()!.name) }}</span>
+                    </form>
+                  </td></tr>
+                }
+                @for (f of lineFindings(l); track $index) {
+                  <tr class="detail finding-row" [class.done]="!isOpen(f)"><td></td><td colspan="11">
+                    <span class="sev {{ f.severity }}">{{ severityLabel[f.severity] }}</span> {{ f.message }}
+                    @if (f.acknowledged) { <span class="muted">✓ bestätigt</span> }
+                    @if (v.editable) {
+                      @for (a of actions(f); track a.label) {
+                        <button class="small" [class.primary]="a.primary" (click)="act(f, a)" [disabled]="busy()">{{ a.label }}</button>
+                      }
+                    }
+                  </td></tr>
+                }
+              }
+            </tbody>
+          </table>
+          @if (v.editable) { <button class="small" (click)="addLine()">+ Position</button> }
+        </div>
+
+        @if (v.editable) {
+          <div class="footer">
+            <button class="danger" (click)="reject()" [disabled]="busy()">Ablehnen</button>
+            <button (click)="reprocess()" [disabled]="busy()">Erneut verarbeiten</button>
+            <span class="spacer"></span>
+            @if (!canApprove()) { <span class="muted">{{ v.counts.blocking }} blockierende Befunde offen</span> }
+            <button class="primary" (click)="approve()" [disabled]="!canApprove() || busy()">Freigeben</button>
+          </div>
+        }
+      }
+    </section>
+  </div>
+} @else if (error()) {
+  <div class="error">{{ error() }}</div>
+}
