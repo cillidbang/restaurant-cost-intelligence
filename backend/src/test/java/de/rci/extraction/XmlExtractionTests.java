@@ -17,9 +17,17 @@ class XmlExtractionTests {
 
     static Extraction newExtraction() {
         try {
-            var c = Class.forName("de.rci.extraction.internal.DefaultExtraction").getDeclaredConstructor();
+            var c = Class.forName("de.rci.extraction.internal.DefaultExtraction").getDeclaredConstructor(LlmClient.class);
             c.setAccessible(true);
-            return (Extraction) c.newInstance();
+            return (Extraction) c.newInstance(new LlmClient() {
+                public boolean available() {
+                    return false;
+                }
+
+                public <T> Response<T> complete(Request request, Class<T> type) {
+                    throw new UnsupportedOperationException();
+                }
+            });
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }

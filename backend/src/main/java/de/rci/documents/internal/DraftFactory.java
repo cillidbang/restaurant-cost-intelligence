@@ -72,6 +72,7 @@ class DraftFactory {
         run.rawResponse = result.rawResponse();
         run.result = result.document() == null ? null : json.writeValueAsString(result.document());
         run.notices = String.join(",", result.notices());
+        run.sourceLines = result.sourceLines().isEmpty() ? null : json.writeValueAsString(result.sourceLines());
         runs.save(run);
 
         revisions.findByDocumentIdAndState(documentId, DocumentRevision.State.DRAFT).ifPresent(old -> {
@@ -164,7 +165,8 @@ class DraftFactory {
             l.sourceLineIds = e.sourceLineIds() == null ? null : String.join(",", e.sourceLineIds());
             l.sourcePage = e.sourcePage();
             l.sourceText = e.sourceText();
-            l.sourceVerified = true;
+            l.sourceVerified = !result.unverifiedPositions().contains(e.position());
+            l.sourceBox = box(e.sourceLineIds(), result.sourceLines());
             if (receipt && l.netTotalPrice == null) {
                 deriveNet(l);
             }
@@ -217,6 +219,26 @@ class DraftFactory {
                 byPosition.get(e.position()).discountTargetId = byPosition.get(e.discountTargetPosition()).id;
             }
         }
+    }
+
+    /** Umschließendes Rechteck der Quellzeilen: „Seite;x0;y0;x1;y1;Seitenbreite;Seitenhöhe“ (PDF-Punkte). */
+    static String box(List<String> ids, List<de.rci.extraction.SourceLine> lines) {
+        if (ids == null || ids.isEmpty()) {
+            return null;
+        }
+        var selected = lines.stream().filter(l -> ids.contains(l.id())).toList();
+        if (selected.isEmpty()) {
+            return null;
+        }
+        int page = selected.getFirst().page();
+        var onPage = selected.stream().filter(l -> l.page() == page).toList();
+        float x0 = (float) onPage.stream().mapToDouble(l -> l.x0()).min().orElse(0);
+        float y0 = (float) onPage.stream().mapToDouble(l -> l.y0()).min().orElse(0);
+        float x1 = (float) onPage.stream().mapToDouble(l -> l.x1()).max().orElse(0);
+        float y1 = (float) onPage.stream().mapToDouble(l -> l.y1()).max().orElse(0);
+        var first = onPage.getFirst();
+        return String.format(java.util.Locale.ROOT, "%d;%.1f;%.1f;%.1f;%.1f;%.1f;%.1f", page, x0, y0, x1, y1,
+                first.pageWidth(), first.pageHeight());
     }
 
     static String normalizeUnit(String unit) {

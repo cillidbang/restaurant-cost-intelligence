@@ -27,3 +27,18 @@ Danach läuft die Anwendung unter <http://localhost:8080> (nur lokal erreichbar)
 - **Modulgrenzen:** `ModularityTests` prüft die Module nach ADR 0005; Diagramme landen in `backend/target/spring-modulith-docs/`.
 - **Ein JAR mit Oberfläche:** `npm run build` im Frontend, dann `mvn -Pfrontend package` im Backend.
 - `frontend/.npmrc` setzt `bin-links=false`, die npm-Scripts rufen die Werkzeuge deshalb direkt über `node` auf.
+
+## KI-Extraktion und Golden-Tests
+
+Text-PDFs liest Claude (`claude-opus-5-5`, Structured Outputs) über den Port `LlmClient`; ohne `ANTHROPIC_API_KEY` werden sie von Hand erfasst.
+
+- **Jeder Build** spielt aufgezeichnete Antworten aus `testdata/llm-recordings/` ab und vergleicht das Ergebnis feldweise mit den Soll-Ergebnissen (`GoldenExtractionTests`, Bericht in `backend/target/golden-report.md`). Keine Metrik darf unter `testdata/baseline.json` fallen.
+- **Vor jedem Prompt-, Schema- oder Modellwechsel** (und einmal zu Beginn) live laufen lassen und Aufzeichnungen erneuern:
+
+  ```bash
+  cd backend
+  ANTHROPIC_API_KEY=… mvn verify -Pgolden-live -Drci.golden.write-baseline=true
+  ```
+
+  Danach `testdata/llm-recordings/` und `testdata/baseline.json` einchecken. `-Drci.golden.write-baseline=true` nur setzen, wenn die neue Genauigkeit gewollt ist.
+- Ohne echtes Modell prüfen `TextPathWithoutModelTests` und `TextPdfFlowIntegrationTests` Textschicht, Quellabgleich, Injection-Erkennung und Prüfentwurf mit einem Test-Doppel, das wie ein fehlerfreies Modell antwortet.

@@ -4,14 +4,12 @@ import de.rci.extraction.ExtractedDocument;
 import de.rci.extraction.Extraction;
 import de.rci.extraction.ExtractionFailedException;
 import de.rci.extraction.ExtractionResult;
+import de.rci.extraction.LlmClient;
 import de.rci.extraction.SourceFormat;
 import de.rci.files.StoredFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,6 +22,13 @@ class DefaultExtraction implements Extraction {
     static final String XML_MODEL = "cii-xpath";
 
     private final CiiParser cii = new CiiParser();
+    private final LlmClient llm;
+    private final TextPdfExtractor textPdf;
+
+    DefaultExtraction(LlmClient llm) {
+        this.llm = llm;
+        this.textPdf = new TextPdfExtractor(llm);
+    }
 
     @Override
     public ExtractionResult extract(StoredFile file, byte[] content) {
@@ -40,7 +45,12 @@ class DefaultExtraction implements Extraction {
                         return r.get();
                     }
                 }
-                return unavailable(hasTextLayer(content) ? SourceFormat.TEXT_PDF : SourceFormat.SCAN, null);
+                TextLayer.Result layer = TextLayer.read(content);
+                if (layer.visibleChars() >= 50) {
+                    return llm.available() ? textPdf.extract(file.sha256(), layer)
+                            : unavailable(SourceFormat.TEXT_PDF, "Kein Zugang zum Sprachmodell konfiguriert.");
+                }
+                return unavailable(SourceFormat.SCAN, null);
             }
             return unavailable(SourceFormat.PHOTO, null);
         } catch (IOException e) {
@@ -70,10 +80,4 @@ class DefaultExtraction implements Extraction {
         return new ExtractionResult(format, null, null, null, reason, List.of("EXTRACTION_UNAVAILABLE"));
     }
 
-    static boolean hasTextLayer(byte[] pdf) throws IOException {
-        try (PDDocument doc = Loader.loadPDF(pdf)) {
-            String text = new PDFTextStripper().getText(doc);
-            return text.replaceAll("\\s", "").length() >= 50;
-        }
-    }
 }

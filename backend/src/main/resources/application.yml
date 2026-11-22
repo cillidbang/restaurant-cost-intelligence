@@ -42,6 +42,12 @@ management:
         include: health
 
 rci:
+  llm:
+    # live | record | replay (Golden-Tests); ohne Schlüssel werden Text-PDFs von Hand erfasst
+    mode: live
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: claude-opus-5-5
+    timeout: PT10M
   processing:
     retry-backoff: PT2S
   files:
