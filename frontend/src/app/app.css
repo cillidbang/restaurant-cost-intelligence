@@ -1,0 +1,7 @@
+.layout { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+.sidebar { background: var(--panel-2); border-right: 1px solid var(--line); padding: 16px 0; display: flex; flex-direction: column; }
+.brand { font-weight: 600; padding: 0 18px 18px; line-height: 1.25; }
+.sidebar a { padding: 8px 18px; color: var(--ink); text-decoration: none; }
+.sidebar a:hover { background: var(--hover); }
+.sidebar a.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.content { padding: 20px 28px 60px; min-width: 0; }

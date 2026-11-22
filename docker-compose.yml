@@ -1,0 +1,35 @@
+# Lokaler Betrieb (NFR-OPS-1). Start: docker compose up -d --build, danach http://localhost:8080
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: rci
+      POSTGRES_USER: rci
+      POSTGRES_PASSWORD: ${RCI_DB_PASSWORD:-rci}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rci -d rci"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RCI_DB_URL: jdbc:postgresql://postgres:5432/rci
+      RCI_DB_USER: rci
+      RCI_DB_PASSWORD: ${RCI_DB_PASSWORD:-rci}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - files:/data/files
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  db:
+  files:
