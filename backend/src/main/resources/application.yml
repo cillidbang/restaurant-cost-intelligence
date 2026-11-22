@@ -49,10 +49,15 @@ management:
 
 rci:
   llm:
-    # live | record | replay (Golden-Tests); ohne Schlüssel werden Text-PDFs von Hand erfasst
+    # anthropic (Claude) | openai; ohne Schlüssel des gewählten Anbieters werden Belege von Hand erfasst
+    provider: ${RCI_LLM_PROVIDER:anthropic}
+    # live | record | replay (Golden-Tests)
     mode: live
     api-key: ${ANTHROPIC_API_KEY:}
     model: claude-opus-5-5
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      model: ${RCI_OPENAI_MODEL:gpt-6.2-sol}
     timeout: PT10M
   processing:
     retry-backoff: PT2S

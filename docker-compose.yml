@@ -23,7 +23,10 @@ services:
       RCI_DB_URL: jdbc:postgresql://postgres:5432/rci
       RCI_DB_USER: rci
       RCI_DB_PASSWORD: ${RCI_DB_PASSWORD:-rci}
+      RCI_LLM_PROVIDER: ${RCI_LLM_PROVIDER:-anthropic}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      RCI_OPENAI_MODEL: ${RCI_OPENAI_MODEL:-gpt-6.2-sol}
     volumes:
       - files:/data/files
     ports:
