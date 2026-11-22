@@ -1,0 +1,11 @@
+<div class="layout">
+  <nav class="sidebar" aria-label="Hauptnavigation">
+    <div class="brand">Restaurant<br />Cost Intelligence</div>
+    @for (item of nav; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+    }
+  </nav>
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

@@ -1,3 +1,14 @@
-__pycache__/
-.venv/
-.claude/worktrees/
+# Build
+backend/target/
+frontend/dist/
+frontend/node_modules/
+frontend/.angular/
+frontend/test-results/
+frontend/playwright-report/
+# Laufzeitdaten und Geheimnisse
+data/
+.env
+# IDE
+.idea/
+.vscode/
+*.iml
