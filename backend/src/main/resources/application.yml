@@ -52,3 +52,6 @@ rci:
   checks:
     # Abweichung vom Kalkulationspreis, ab der „Auffälliger Preis“ gemeldet wird
     price-outlier-threshold: 0.30
+  recipes:
+    # systemweite Ziel-Wareneinsatzquote, je Gericht überschreibbar (FR-RCP-8)
+    target-cost-ratio: 0.30

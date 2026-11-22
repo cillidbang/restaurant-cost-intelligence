@@ -65,10 +65,9 @@ class IngredientService implements Ingredients {
     @Override
     public void delete(long id) {
         Ingredient i = load(id);
-        for (IngredientUsage usage : usages.orderedStream().toList()) {
-            usage.usage(id).ifPresent(reason -> {
-                throw new BusinessRuleException("„" + i.name + "“ kann nicht gelöscht werden: " + reason + ".");
-            });
+        List<String> reasons = usages.orderedStream().map(u -> u.usage(id)).flatMap(Optional::stream).toList();
+        if (!reasons.isEmpty()) {
+            throw new BusinessRuleException("„" + i.name + "“ kann nicht gelöscht werden: " + String.join("; ", reasons) + ".");
         }
         IngredientView before = view(i);
         aliases.deleteForIngredient(id);
