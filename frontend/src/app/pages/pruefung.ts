@@ -16,6 +16,7 @@ import { IngredientView } from '../api/model/ingredientView';
 import { SupplierView } from '../api/model/supplierView';
 import { OriginalViewer } from '../documents/original-viewer';
 import { Snippet } from '../review/snippet';
+import { LlmBanner } from '../shared/llm-banner';
 import { errorMessage } from '../shared/errors';
 import { parseDecimal, BASE_UNIT_LABEL } from '../shared/units';
 import { FindingAction, KIND_LABEL, SEVERITY_LABEL, actionsFor, edit, fmt, isOpen, round2 } from '../review/review-actions';
@@ -29,7 +30,7 @@ interface NewIngredientForm {
 /** Prüfansicht „Alle Positionen“ (FR-UI-5): Original links, Kopf, Befunde und editierbare Positionen rechts. */
 @Component({
   selector: 'app-pruefung',
-  imports: [FormsModule, RouterLink, DecimalPipe, OriginalViewer, Snippet],
+  imports: [FormsModule, RouterLink, DecimalPipe, OriginalViewer, Snippet, LlmBanner],
   templateUrl: './pruefung.html',
   styleUrl: './pruefung.css',
 })

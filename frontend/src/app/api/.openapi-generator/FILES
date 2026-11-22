@@ -12,6 +12,7 @@ api/recipes.service.ts
 api/review.service.ts
 api/settings.service.ts
 api/suppliers.service.ts
+api/system.service.ts
 configuration.ts
 encoder.ts
 git_push.sh
@@ -36,6 +37,7 @@ model/ingredientInput.ts
 model/ingredientPrices.ts
 model/ingredientView.ts
 model/lineInput.ts
+model/llmStatus.ts
 model/models.ts
 model/newIngredientInput.ts
 model/packageDefinition.ts

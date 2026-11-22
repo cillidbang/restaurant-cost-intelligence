@@ -33,6 +33,7 @@
       }
 
       @if (error()) { <div class="error">{{ error() }}</div> }
+      @if (v.extraction?.notices?.includes('EXTRACTION_UNAVAILABLE') && v.editable) { <app-llm-banner /> }
 
       @if (v.header && mode() === 'cards') {
         <div class="progress"><div [style.width.%]="progress().total ? (progress().done / progress().total) * 100 : 100"></div></div>

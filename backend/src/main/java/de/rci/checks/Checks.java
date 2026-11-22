@@ -51,7 +51,9 @@ public final class Checks {
                     case "HEADER_ONLY_XML" -> add(HEADER_ONLY_XML, null,
                             "Die eingebettete XML enthält nur Kopf und Summen; Positionen stammen aus dem sichtbaren Beleg.");
                     case "EXTRACTION_UNAVAILABLE" -> add(EXTRACTION_UNAVAILABLE, null,
-                            "Für dieses Format gibt es noch keine automatische Extraktion. Bitte Kopf und Positionen erfassen.");
+                            "Keine automatische Extraktion: Kein Sprachmodell konfiguriert (API-Schlüssel fehlt) oder Format nicht "
+                                    + "lesbar. Bitte Kopf und Positionen von Hand erfassen oder nach dem Eintragen des "
+                                    + "Schlüssels „Erneut verarbeiten“.");
                     case "GROSS_ONLY_PRICES" -> add(GROSS_ONLY_PRICES, null,
                             "Nur Bruttopreise gedruckt; Nettowerte sind aus dem Steuersatz berechnet.");
                     default -> {

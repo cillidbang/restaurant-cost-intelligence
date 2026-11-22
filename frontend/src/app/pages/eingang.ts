@@ -3,6 +3,7 @@ import { DocumentsService } from '../api/api/documents.service';
 import { DocumentSummary } from '../api/model/documentSummary';
 import { UploadZone } from '../documents/upload-zone';
 import { DocumentTable } from '../documents/document-table';
+import { LlmBanner } from '../shared/llm-banner';
 
 /**
  * Eingang: Upload und alle offenen Belege, zuerst blockierte, dann mit Warnungen, dann freigabebereite (FR-UI-1);
@@ -10,9 +11,10 @@ import { DocumentTable } from '../documents/document-table';
  */
 @Component({
   selector: 'app-eingang',
-  imports: [UploadZone, DocumentTable],
+  imports: [UploadZone, DocumentTable, LlmBanner],
   template: `
     <h1>Eingang</h1>
+    <app-llm-banner />
     <app-upload-zone (uploaded)="load()" />
     <h2>Offene Belege</h2>
     <app-document-table [documents]="documents()" [counts]="counts()" empty="Keine offenen Belege." />
