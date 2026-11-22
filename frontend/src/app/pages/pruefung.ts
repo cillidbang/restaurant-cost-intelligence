@@ -190,7 +190,7 @@ export class Pruefung {
 
   /** Ein Feld einer Position geändert (Ereignis „change“ = nach Verlassen des Felds). */
   changeField(l: ReviewViewLine, field: keyof LineInput, raw: string): void {
-    const numeric: (keyof LineInput)[] = ['quantity', 'packageCount', 'packageContent', 'netUnitPrice', 'netTotalPrice', 'grossUnitPrice', 'grossTotalPrice', 'taxRate'];
+    const numeric: (keyof LineInput)[] = ['quantity', 'packageCount', 'packageContent', 'netUnitPrice', 'netTotalPrice', 'grossUnitPrice', 'grossTotalPrice', 'taxRate', 'discountTargetId', 'originLineItemId'];
     const value = numeric.includes(field) ? (parseDecimal(raw) ?? undefined) : raw || undefined;
     this.run(this.api.updateLine({ id: this.docId, lineId: l.id, lineInput: this.input(l, { [field]: value }) }));
   }

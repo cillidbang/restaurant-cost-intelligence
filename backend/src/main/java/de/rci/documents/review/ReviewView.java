@@ -14,7 +14,12 @@ import java.util.List;
 public record ReviewView(DocumentSummary document, Long revisionId, Integer revisionNumber, boolean editable,
         Header header, List<Tax> taxBreakdown, List<Line> lines, List<Finding> findings, Counts counts,
         SupplierInfo supplier, Extraction extraction, boolean edited, Long duplicateOfDocumentId,
-        String duplicateDecision) {
+        String duplicateDecision, Long originDocumentId, List<OriginLine> originLines) {
+
+    /** Warenposition der Ursprungsrechnung einer Gutschrift (zur Auswahl in der Prüfansicht). */
+    @Schema(name = "ReviewOriginLine")
+    public record OriginLine(long id, int position, String description) {
+    }
 
     @Schema(name = "ReviewHeader")
     public record Header(String documentType, String supplierName, String supplierVatId, String supplierIban,

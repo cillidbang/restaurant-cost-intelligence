@@ -40,11 +40,12 @@ class DraftFactory {
     private final Matching matching;
     private final AuditLog auditLog;
     private final ObjectMapper json;
+    private final CreditNoteLinker creditNotes;
     private final Clock clock;
 
     DraftFactory(PurchaseDocumentRepository documents, DocumentRevisionRepository revisions,
             ExtractionRunRepository runs, Suppliers suppliers, Matching matching, AuditLog auditLog,
-            ObjectMapper json, Clock clock) {
+            ObjectMapper json, CreditNoteLinker creditNotes, Clock clock) {
         this.documents = documents;
         this.revisions = revisions;
         this.runs = runs;
@@ -52,6 +53,7 @@ class DraftFactory {
         this.matching = matching;
         this.auditLog = auditLog;
         this.json = json;
+        this.creditNotes = creditNotes;
         this.clock = clock;
     }
 
@@ -92,6 +94,7 @@ class DraftFactory {
         revisions.save(rev);
         revisions.flush();
         linkDiscounts(rev, d);
+        creditNotes.link(rev);
 
         doc.sourceFormat = result.format().name();
         doc.status = DocumentStatus.IN_REVIEW;

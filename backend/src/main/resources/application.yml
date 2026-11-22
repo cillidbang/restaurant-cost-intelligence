@@ -46,3 +46,9 @@ rci:
     retry-backoff: PT2S
   files:
     root: ${RCI_FILES_ROOT:./data/files}
+  prices:
+    # Betrachtungszeitraum des Kalkulationspreises (FR-PRC-4)
+    window-days: 90
+  checks:
+    # Abweichung vom Kalkulationspreis, ab der „Auffälliger Preis“ gemeldet wird
+    price-outlier-threshold: 0.30

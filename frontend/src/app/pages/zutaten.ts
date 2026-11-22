@@ -3,6 +3,8 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { IngredientsService } from '../api/api/ingredients.service';
+import { PricesService } from '../api/api/prices.service';
+import { CalculationPrice } from '../api/model/calculationPrice';
 import { IngredientView } from '../api/model/ingredientView';
 import { IngredientInput } from '../api/model/ingredientInput';
 import { errorMessage } from '../shared/errors';
@@ -31,20 +33,31 @@ const EMPTY: Form = { id: null, name: '', baseUnit: 'KG', density: '', pieceWeig
           <button (click)="edit(null)">Neue Zutat</button>
         </div>
         <table class="data">
-          <thead><tr><th>Name</th><th>Basiseinheit</th><th>Umrechnungsregel</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Basiseinheit</th><th class="num">Kalkulationspreis</th><th class="num">Veränderung</th><th>Umrechnungsregel</th><th></th></tr></thead>
           <tbody>
             @for (i of items(); track i.id) {
               <tr [class.selected]="form().id === i.id">
-                <td><a (click)="edit(i)" href="javascript:void(0)">{{ i.name }}</a></td>
+                <td><a [routerLink]="['/zutaten', i.id]">{{ i.name }}</a></td>
                 <td>{{ unit[i.baseUnit] }} @if (i.baseUnitLocked) { <span class="muted" title="Es gibt Preise">🔒</span> }</td>
+                <td class="num">
+                  @if (calc()[i.id]; as c) {
+                    {{ c.price | number: '1.2-4' }} €/{{ unit[i.baseUnit] }}
+                    @if (c.stale) { <span class="stale" title="Kein Einkauf im Betrachtungszeitraum">veraltet</span> }
+                  } @else { <span class="muted">–</span> }
+                </td>
+                <td class="num">
+                  @if (calc()[i.id]?.changePercent != null) {
+                    <span [class.up]="calc()[i.id]!.changePercent > 0">{{ calc()[i.id]!.changePercent > 0 ? '+' : '' }}{{ calc()[i.id]!.changePercent | number: '1.1-1' }} %</span>
+                  }
+                </td>
                 <td class="muted">
                   @if (i.densityKgPerL) { Dichte {{ i.densityKgPerL | number: '1.0-4' }} kg/l }
                   @if (i.pieceWeightKg) { Stückgewicht {{ i.pieceWeightKg * 1000 | number: '1.0-1' }} g }
                 </td>
-                <td><a [routerLink]="['/protokoll']" [queryParams]="{ objectType: 'Ingredient', objectId: i.id }">Verlauf</a></td>
+                <td><a (click)="edit(i)" href="javascript:void(0)">Bearbeiten</a></td>
               </tr>
             } @empty {
-              <tr><td colspan="4" class="muted">Noch keine Zutaten.</td></tr>
+              <tr><td colspan="6" class="muted">Noch keine Zutaten.</td></tr>
             }
           </tbody>
         </table>
@@ -79,10 +92,14 @@ const EMPTY: Form = { id: null, name: '', baseUnit: 'KG', density: '', pieceWeig
     form label { display: block; margin-bottom: 10px; } form input, form select { width: 100%; }
     fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 10px; }
     tr.selected td { background: var(--accent-bg); }
+    .stale { font-size: 11px; color: var(--yellow); margin-left: 4px; }
+    .up { color: var(--red); }
   `,
 })
 export class Zutaten {
   private readonly api = inject(IngredientsService);
+  private readonly pricesApi = inject(PricesService);
+  protected readonly calc = signal<Record<number, CalculationPrice>>({});
   protected readonly items = signal<IngredientView[]>([]);
   protected readonly form = signal<Form>({ ...EMPTY });
   protected readonly open = signal(false);
@@ -96,7 +113,16 @@ export class Zutaten {
   }
 
   load(): void {
-    this.api.listIngredients({ q: this.q || undefined }).subscribe((i) => this.items.set(i));
+    this.api.listIngredients({ q: this.q || undefined }).subscribe((i) => {
+      this.items.set(i);
+      if (i.length) {
+        this.pricesApi.listCalculationPrices({ ingredientIds: i.map((x) => x.id) }).subscribe((c) => {
+          const map: Record<number, CalculationPrice> = {};
+          c.forEach((x) => (map[x.ingredientId] = x));
+          this.calc.set(map);
+        });
+      }
+    });
   }
 
   edit(i: IngredientView | null): void {

@@ -70,11 +70,17 @@ class ReviewService implements Review {
     private final Prices prices;
     private final AuditLog auditLog;
     private final ProcessingScheduler scheduler;
+    private final CreditNoteLinker creditNotes;
+    private final org.springframework.context.ApplicationEventPublisher events;
+    private final BigDecimal outlierThreshold;
     private final Clock clock;
 
     ReviewService(PurchaseDocumentRepository documents, DocumentRevisionRepository revisions, Documents documentQueries,
             Ingredients ingredients, Aliases aliases, Suppliers suppliers, Matching matching, Prices prices,
-            AuditLog auditLog, ProcessingScheduler scheduler, Clock clock) {
+            AuditLog auditLog, ProcessingScheduler scheduler, CreditNoteLinker creditNotes,
+            org.springframework.context.ApplicationEventPublisher events,
+            @org.springframework.beans.factory.annotation.Value("${rci.checks.price-outlier-threshold:0.30}") BigDecimal outlierThreshold,
+            Clock clock) {
         this.documents = documents;
         this.revisions = revisions;
         this.documentQueries = documentQueries;
@@ -85,6 +91,9 @@ class ReviewService implements Review {
         this.prices = prices;
         this.auditLog = auditLog;
         this.scheduler = scheduler;
+        this.creditNotes = creditNotes;
+        this.events = events;
+        this.outlierThreshold = outlierThreshold;
         this.clock = clock;
     }
 
@@ -99,7 +108,8 @@ class ReviewService implements Review {
                         .filter(r -> r.state == DocumentRevision.State.APPROVED).findFirst());
         if (rev.isEmpty()) {
             return new ReviewView(documentQueries.get(documentId), null, null, false, null, List.of(), List.of(),
-                    List.of(), new ReviewView.Counts(0, 0, 0, 0), null, null, false, null, doc.duplicateDecision);
+                    List.of(), new ReviewView.Counts(0, 0, 0, 0), null, null, false, null, doc.duplicateDecision, null,
+                    List.of());
         }
         return assemble(doc, rev.get()).view;
     }
@@ -136,8 +146,14 @@ class ReviewService implements Review {
         Set<CheckContext.Acknowledgement> acks = rev.acknowledgements.stream()
                 .map(a -> new CheckContext.Acknowledgement(FindingCode.valueOf(a.code), a.lineItemId))
                 .collect(Collectors.toSet());
+        java.time.LocalDate priceDate = rev.priceDate() != null ? rev.priceDate() : java.time.LocalDate.now(clock);
+        Map<Long, de.rci.prices.CalculationPrice> calc = prices.calculationPrices(ings.keySet(), priceDate);
+        Map<Long, BigDecimal> calcPrices = new HashMap<>();
+        calc.forEach((k, c) -> calcPrices.put(k, c.price()));
+        Optional<DocumentRevision> origin = creditNotes.origin(rev);
+        boolean originMissing = "CREDIT_NOTE".equals(rev.documentType) && origin.isEmpty();
         var ctx = new CheckContext(rev.supplierId == null && rev.supplierName != null, ibanChanged, duplicateOf,
-                Map.of(), new BigDecimal("0.30"), acks, false);
+                calcPrices, outlierThreshold, acks, originMissing);
         var header = new DraftHeader(rev.documentType, rev.supplierId, rev.supplierName, rev.documentNumber,
                 rev.documentDate, rev.totalNet, rev.totalTax, rev.totalGross,
                 rev.taxes.stream().map(t -> new DraftHeader.TaxLine(t.rate, t.net, t.tax)).toList(), notices(rev),
@@ -161,7 +177,8 @@ class ReviewService implements Review {
                     l.grossTotalPrice, l.taxRate, l.netDerived, l.kind, l.ingredientId, ing == null ? null : ing.name(),
                     l.assignmentSource, l.newIngredientName, l.newIngredientBaseUnit, l.discountTargetId,
                     l.discountTargetConfirmed, l.creditKind, l.originLineItemId, l.sourcePage, l.sourceText,
-                    m.baseQuantity(), m.baseUnit(), m.effective(), m.normalized(), null, severity);
+                    m.baseQuantity(), m.baseUnit(), m.effective(), m.normalized(),
+                    l.ingredientId == null ? null : calcPrices.get(l.ingredientId), severity);
         }).toList();
         int blocking = (int) findings.stream().filter(Finding::blocking).count();
         int warnings = (int) findings.stream().filter(f -> f.severity() == Severity.WARNING).count();
@@ -176,7 +193,9 @@ class ReviewService implements Review {
                 new ReviewView.Counts(blocking, warnings, unseen, infos),
                 supplier.map(s -> new ReviewView.SupplierInfo(s.id(), s.name(), s.ibans(), true)).orElse(null),
                 new ReviewView.Extraction(doc.sourceFormat, null, List.copyOf(notices(rev))), rev.edited, duplicateOf,
-                doc.duplicateDecision);
+                doc.duplicateDecision, origin.map(o -> o.documentId).orElse(null),
+                origin.map(o -> o.lines.stream().filter(x -> "GOODS".equals(x.kind))
+                        .map(x -> new ReviewView.OriginLine(x.id, x.position, x.description)).toList()).orElse(List.of()));
         return new Assembled(view, findings, metrics);
     }
 
@@ -236,6 +255,12 @@ class ReviewService implements Review {
             r.taxes.clear();
             in.taxBreakdown().stream().filter(t -> t.rate() != null && t.net() != null && t.tax() != null)
                     .forEach(t -> r.taxes.add(new TaxEntry(t.rate(), t.net(), t.tax())));
+        }
+        if (r.supplierId == null) {
+            r.supplierId = suppliers.identify(r.supplierVatId, r.supplierIban, r.supplierName).supplierId();
+            if (r.supplierId != null) {
+                matchUnassigned(r);
+            }
         }
         changed(d, "DRAFT_HEADER_CHANGED", null, before, header(r));
         return refreshed(d);
@@ -474,13 +499,18 @@ class ReviewService implements Review {
             }
         });
         List<PurchaseRecord> records = new ArrayList<>();
-        boolean priced = !"CREDIT_NOTE".equals(rev.documentType);
+        boolean credit = "CREDIT_NOTE".equals(rev.documentType);
+        Optional<DocumentRevision> origin = credit ? creditNotes.origin(rev) : Optional.empty();
         for (LineItem l : rev.lines) {
             Metrics m = a.metrics.get(l.id);
-            if (priced && "GOODS".equals(l.kind) && l.ingredientId != null && m.baseQuantity() != null
+            if (!credit && "GOODS".equals(l.kind) && l.ingredientId != null && m.baseQuantity() != null
                     && m.baseQuantity().signum() != 0 && m.effective() != null) {
                 records.add(new PurchaseRecord(l.ingredientId, rev.supplierId, l.id, rev.id, d.doc.id, rev.priceDate(),
                         m.baseQuantity(), m.effective()));
+            }
+            if (credit && origin.isPresent() && "GOODS".equals(l.kind) && l.ingredientId != null
+                    && l.originLineItemId != null && m.effective() != null) {
+                records.add(creditRecord(l, m, rev, d.doc.id, origin.get()));
             }
             if ("GOODS".equals(l.kind) && l.ingredientId != null
                     && ("USER".equals(l.assignmentSource) || "LLM_PROPOSAL".equals(l.assignmentSource))) {
@@ -492,9 +522,28 @@ class ReviewService implements Review {
         }
         prices.record(rev.id, records);
         revisions.flush();
+        events.publishEvent(new de.rci.documents.DocumentApproved(d.doc.id, rev.supplierId, rev.documentType,
+                rev.documentNumber));
         auditLog.record("AUTO".equals(approvedBy) ? "DOCUMENT_AUTO_APPROVED" : "DOCUMENT_APPROVED", "PurchaseDocument",
                 d.doc.id, null, Map.of("revision", rev.number, "priceRecords", records.size()),
                 "AUTO".equals(approvedBy) ? Actor.SYSTEM : Actor.USER);
+    }
+
+    /**
+     * Gutschrift (FR-PRC-3): Retoure mindert die Menge zum Preis der Ursprungsposition, Preisnachlass mindert den
+     * Betrag bei Menge 0; beide mit dem Preisdatum der Ursprungsrechnung.
+     */
+    private PurchaseRecord creditRecord(LineItem l, Metrics m, DocumentRevision rev, long documentId,
+            DocumentRevision origin) {
+        if ("PRICE_REDUCTION".equals(l.creditKind) || m.baseQuantity() == null) {
+            return new PurchaseRecord(l.ingredientId, rev.supplierId, l.id, rev.id, documentId, origin.priceDate(),
+                    BigDecimal.ZERO, m.effective().abs().negate());
+        }
+        BigDecimal qty = m.baseQuantity().abs();
+        BigDecimal amount = prices.normalizedPriceOfLine(l.originLineItemId)
+                .map(p -> p.multiply(qty, MathContext.DECIMAL64)).orElse(m.effective().abs());
+        return new PurchaseRecord(l.ingredientId, rev.supplierId, l.id, rev.id, documentId, origin.priceDate(),
+                qty.negate(), amount.negate());
     }
 
     @Override
@@ -550,6 +599,7 @@ class ReviewService implements Review {
 
     private ReviewView refreshed(Draft d) {
         d.rev.edited = true;
+        creditNotes.link(d.rev);
         DraftFactory.syncSummary(d.doc, d.rev);
         revisions.flush();
         return assemble(d.doc, d.rev).view;

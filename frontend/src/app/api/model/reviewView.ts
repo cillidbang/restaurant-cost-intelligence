@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { ReviewLine } from './reviewLine';
+import { ReviewOriginLine } from './reviewOriginLine';
 import { ReviewHeader } from './reviewHeader';
 import { ReviewTax } from './reviewTax';
 import { Finding } from './finding';
@@ -32,5 +33,7 @@ export interface ReviewView {
     edited: boolean;
     duplicateOfDocumentId: number;
     duplicateDecision: string;
+    originDocumentId: number;
+    originLines: Array<ReviewOriginLine>;
 }
 
