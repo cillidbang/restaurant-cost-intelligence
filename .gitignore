@@ -12,4 +12,5 @@ data/
 .idea/
 .vscode/
 *.iml
-backup/
+backup/*
+!backup/.gitkeep
