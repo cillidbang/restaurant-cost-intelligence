@@ -10,7 +10,7 @@ Einkaufscontrolling für ein Restaurant: KI-gestützte Rechnungserfassung, Preis
 Voraussetzung: Docker mit Compose.
 
 ```bash
-cp .env.example .env      # ANTHROPIC_API_KEY eintragen
+cp .env.example .env      # Anbieter wählen und dessen Schlüssel eintragen (siehe unten)
 docker compose up -d --build
 ```
 
@@ -40,15 +40,24 @@ Die Anwendung ist nicht das gesetzliche Belegarchiv; Originale bleiben zusätzli
 
 ## KI-Extraktion und Golden-Tests
 
-Text-PDFs liest Claude (`claude-opus-5-5`, Structured Outputs) über den Port `LlmClient`; ohne `ANTHROPIC_API_KEY` werden sie von Hand erfasst.
+Text-PDFs, Scans und Fotos liest ein Sprachmodell über den Port `LlmClient`, wählbar mit `RCI_LLM_PROVIDER`:
 
-- **Jeder Build** spielt aufgezeichnete Antworten aus `testdata/llm-recordings/` ab und vergleicht das Ergebnis feldweise mit den Soll-Ergebnissen (`GoldenExtractionTests`, Bericht in `backend/target/golden-report.md`). Keine Metrik darf unter `testdata/baseline.json` fallen.
+| Anbieter | `RCI_LLM_PROVIDER` | Schlüssel | Modell |
+|---|---|---|---|
+| Anthropic (Standard) | `anthropic` | `ANTHROPIC_API_KEY` | `claude-opus-5-5`, Structured Outputs, Effort high |
+| OpenAI | `openai` | `OPENAI_API_KEY` | `gpt-6.2-sol` (`RCI_OPENAI_MODEL`), Responses API mit strikten Structured Outputs, Reasoning-Effort high |
+
+Prompts, Schema, Quellabgleich und Prüfregeln sind für beide gleich. Ohne Schlüssel des gewählten Anbieters werden Belege von Hand erfasst.
+
+- **Jeder Build** spielt aufgezeichnete Antworten aus `testdata/llm-recordings/<anbieter>/` ab und vergleicht das Ergebnis feldweise mit den Soll-Ergebnissen (`GoldenExtractionTests`, Bericht in `backend/target/golden-report-<anbieter>.md`). Keine Metrik darf unter `testdata/baseline-<anbieter>.json` fallen.
 - **Vor jedem Prompt-, Schema- oder Modellwechsel** (und einmal zu Beginn) live laufen lassen und Aufzeichnungen erneuern:
 
   ```bash
   cd backend
   ANTHROPIC_API_KEY=… mvn verify -Pgolden-live -Drci.golden.write-baseline=true
+  # oder für OpenAI:
+  OPENAI_API_KEY=… mvn verify -Pgolden-live -Drci.llm.provider=openai -Drci.golden.write-baseline=true
   ```
 
-  Danach `testdata/llm-recordings/` und `testdata/baseline.json` einchecken. `-Drci.golden.write-baseline=true` nur setzen, wenn die neue Genauigkeit gewollt ist.
+  Danach `testdata/llm-recordings/<anbieter>/` und `testdata/baseline-<anbieter>.json` einchecken. Der Bericht `backend/target/golden-report-<anbieter>.md` erlaubt den direkten Vergleich der beiden Modelle. `-Drci.golden.write-baseline=true` nur setzen, wenn die neue Genauigkeit gewollt ist.
 - Ohne echtes Modell prüfen `TextPathWithoutModelTests` und `TextPdfFlowIntegrationTests` Textschicht, Quellabgleich, Injection-Erkennung und Prüfentwurf mit einem Test-Doppel, das wie ein fehlerfreies Modell antwortet.

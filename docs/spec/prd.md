@@ -243,7 +243,7 @@ Bei der Umsetzung (#18) bewusst anders gelöst, jeweils im PR begründet:
 
 - **ZUGFeRD/Factur-X** (FR-EXT-1): eigener CII-Parser (PDFBox für den Anhang, XPath, XXE-sicher) statt Mustang; UBL-XRechnung wird nicht gelesen (→ Erfassung von Hand).
 - **OCR** (FR-EXT-1/3): Tesseract über die Kommandozeile (TSV mit Wortboxen) statt Tess4J; im Docker-Image `tesseract-ocr-deu`.
-- **LLM-Anbindung**: offizielles `anthropic-java`-SDK hinter dem Port `LlmClient` statt Spring AI (Ticket #4 ließ beides zu).
+- **LLM-Anbindung**: offizielle SDKs hinter dem Port `LlmClient` statt Spring AI (Ticket #4 ließ beides zu). Anbieter per `RCI_LLM_PROVIDER` wählbar: `anthropic` (Claude Opus 5.5, Standard) oder `openai` (GPT-6.2 Sol, Responses API mit strikten Structured Outputs – die Ausweichoption aus Ticket #4); Golden-Test-Aufzeichnungen und Baseline je Anbieter.
 - **Einstellungen** (§ 5 Settings): in einer Tabelle mit kleiner Schnittstelle im offenen Modul `shared`, damit sie ohne Neustart änderbar sind; jedes Modul liest nur seine Schlüssel. `maxParallelJobs` bleibt Umgebungsvariable (`RCI_MAX_PARALLEL_JOBS`).
 - **Supplier**: eigenes Modul `suppliers` (Ticket #16), Dateiablage als eigenes unterstes Modul `files`.
 

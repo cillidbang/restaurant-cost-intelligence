@@ -32,13 +32,14 @@ import tools.jackson.databind.node.ObjectNode;
  * Golden-Tests der Extraktion (NFR-TST-2/3/4). Standard: Wiedergabe der Aufzeichnungen unter
  * {@code testdata/llm-recordings} (offline, deterministisch). Live mit {@code mvn verify -Pgolden-live}:
  * ruft das Modell, zeichnet neu auf und schreibt mit {@code -Drci.golden.write-baseline=true} die Baseline.
- * Bericht: {@code target/golden-report.md}. Keine Metrik darf unter die Baseline fallen.
+ * Bericht: {@code target/golden-report-<anbieter>.md}. Keine Metrik darf unter die Baseline des Anbieters fallen.
  */
 class GoldenExtractionTests {
 
     static final Path CORPUS = Path.of("../testdata/invoices");
-    static final Path RECORDINGS = Path.of("../testdata/llm-recordings");
-    static final Path BASELINE = Path.of("../testdata/baseline.json");
+    static final String PROVIDER = System.getProperty("rci.llm.provider", "anthropic");
+    static final Path RECORDINGS = Path.of("../testdata/llm-recordings").resolve(PROVIDER);
+    static final Path BASELINE = Path.of("../testdata/baseline-" + PROVIDER + ".json");
 
     /** Treffer/Gesamt je Metrik und Formatklasse. */
     final Map<String, int[]> metrics = new ConcurrentHashMap<>();
@@ -48,11 +49,13 @@ class GoldenExtractionTests {
     void extractionMatchesExpectedAndBaseline() throws Exception {
         String mode = System.getProperty("rci.llm.mode", "replay");
         org.junit.jupiter.api.Assumptions.assumeTrue("record".equals(mode) || Files.isDirectory(RECORDINGS),
-                "Noch keine LLM-Aufzeichnungen – einmal `ANTHROPIC_API_KEY=… mvn verify -Pgolden-live "
-                        + "-Drci.golden.write-baseline=true` ausführen und testdata/llm-recordings einchecken.");
-        LlmClient claude = new ClaudeLlmClient(Objects.requireNonNullElse(System.getenv("ANTHROPIC_API_KEY"), ""),
-                System.getProperty("rci.llm.model", "claude-opus-5-5"), Duration.ofMinutes(10));
-        LlmClient llm = new RecordingLlmClient(claude, RECORDINGS,
+                "Noch keine LLM-Aufzeichnungen für " + PROVIDER + " – einmal `mvn verify -Pgolden-live "
+                        + "-Drci.llm.provider=" + PROVIDER + " -Drci.golden.write-baseline=true` mit API-Schlüssel ausführen.");
+        LlmClient live = LlmConfiguration.create(PROVIDER, Objects.requireNonNullElse(System.getenv("ANTHROPIC_API_KEY"), ""),
+                System.getProperty("rci.llm.model", "claude-opus-5-5"),
+                Objects.requireNonNullElse(System.getenv("OPENAI_API_KEY"), ""),
+                System.getProperty("rci.llm.openai.model", "gpt-6.2-sol"), Duration.ofMinutes(10));
+        LlmClient llm = new RecordingLlmClient(live, RECORDINGS,
                 "record".equals(mode) ? RecordingLlmClient.Mode.RECORD : RecordingLlmClient.Mode.REPLAY);
         var extraction = new DefaultExtraction(llm);
 
@@ -174,14 +177,14 @@ class GoldenExtractionTests {
     }
 
     void writeReport(Map<String, Double> accuracy) throws Exception {
-        StringBuilder sb = new StringBuilder("# Golden-Test Extraktion\n\n| Metrik | Genauigkeit | Treffer |\n|---|---|---|\n");
+        StringBuilder sb = new StringBuilder("# Golden-Test Extraktion (" + PROVIDER + ")\n\n| Metrik | Genauigkeit | Treffer |\n|---|---|---|\n");
         accuracy.forEach((k, v) -> sb.append("| ").append(k).append(" | ")
                 .append(String.format(Locale.GERMANY, "%.1f %%", v * 100)).append(" | ")
                 .append(metrics.get(k)[0]).append('/').append(metrics.get(k)[1]).append(" |\n"));
         sb.append("\n## Abweichungen\n\n");
         misses.stream().sorted().forEach(m -> sb.append("- ").append(m).append('\n'));
         Files.createDirectories(Path.of("target"));
-        Files.writeString(Path.of("target/golden-report.md"), sb.toString());
+        Files.writeString(Path.of("target/golden-report-" + PROVIDER + ".md"), sb.toString());
     }
 
     static boolean eq(String a, String b) {
