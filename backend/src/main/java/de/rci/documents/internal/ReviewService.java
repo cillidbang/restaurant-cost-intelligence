@@ -405,7 +405,7 @@ class ReviewService implements Review {
         }
         List<LineToMatch> lines = open.values().stream()
                 .map(l -> new LineToMatch(l.position, l.articleNumber, l.description, l.unit)).toList();
-        for (Match m : matching.match(rev.supplierId, lines)) {
+        for (Match m : matching.aliasesOnly(rev.supplierId, lines)) {
             LineItem l = open.get(m.position());
             if (l != null && m.ingredientId() != null) {
                 l.ingredientId = m.ingredientId();
