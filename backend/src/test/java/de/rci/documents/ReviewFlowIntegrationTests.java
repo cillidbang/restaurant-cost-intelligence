@@ -33,7 +33,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /** Schnitt 4: ZUGFeRD-XML bis zur Freigabe ohne LLM (Abnahme aus Issue #22). */
-@SpringBootTest(properties = { "rci.processing.retry-backoff=PT0S", "jobrunr.background-job-server.poll-interval-in-seconds=5" })
+@SpringBootTest(properties = { "rci.processing.retry-backoff=PT0S", "jobrunr.background-job-server.poll-interval-in-seconds=5",
+        "rci.llm.api-key=" })
 @Import(TestcontainersConfiguration.class)
 class ReviewFlowIntegrationTests {
 

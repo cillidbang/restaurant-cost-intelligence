@@ -91,8 +91,9 @@
                   <td><span class="dot {{ l.severity ?? 'OK' }}"></span></td>
                   <td>{{ l.position }}</td>
                   <td class="desc">
-                    <input [value]="l.description ?? ''" (change)="changeField(l, 'description', $any($event.target).value)" [disabled]="!v.editable" />
+                    <input [value]="l.description ?? ''" (change)="changeField(l, 'description', $any($event.target).value)" [disabled]="!v.editable" [title]="l.sourceText ? 'Quelle: ' + l.sourceText : ''" />
                     @if (l.articleNumber) { <span class="muted">Art. {{ l.articleNumber }}</span> }
+                    @if (l.sourceText && l.sourcePage) { <span class="muted src" [title]="l.sourceText">S. {{ l.sourcePage }}: {{ l.sourceText }}</span> }
                   </td>
                   <td>
                     <select (change)="changeField(l, 'kind', $any($event.target).value)" [disabled]="!v.editable">

@@ -36,3 +36,4 @@ form.inline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .banner.no { background: var(--red-bg); color: var(--red); }
 .calc { display: block; font-size: 11px; }
 select.credit { display: block; margin-top: 2px; font-size: 12px; max-width: 170px; }
+.src { display: block; font-size: 11px; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -50,5 +50,9 @@ class ExtractionRun {
 
     String notices;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "source_lines")
+    String sourceLines;
+
     String error;
 }

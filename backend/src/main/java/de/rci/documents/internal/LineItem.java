@@ -104,6 +104,10 @@ class LineItem {
     @Column(name = "source_verified", nullable = false)
     boolean sourceVerified = true;
 
+    /** Lage der Quellzeilen, siehe {@link DraftFactory#box}. */
+    @Column(name = "source_box")
+    String sourceBox;
+
     LineItem copy(DocumentRevision target) {
         var c = new LineItem();
         c.revision = target;
@@ -133,6 +137,7 @@ class LineItem {
         c.sourcePage = sourcePage;
         c.sourceText = sourceText;
         c.sourceVerified = sourceVerified;
+        c.sourceBox = sourceBox;
         return c;
     }
 }

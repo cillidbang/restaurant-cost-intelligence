@@ -51,6 +51,7 @@
     <dependency><groupId>org.springframework.modulith</groupId><artifactId>spring-modulith-starter-core</artifactId></dependency>
     <dependency><groupId>org.springframework.modulith</groupId><artifactId>spring-modulith-starter-jpa</artifactId></dependency>
     <dependency><groupId>org.jobrunr</groupId><artifactId>jobrunr-spring-boot-4-starter</artifactId><version>${jobrunr.version}</version></dependency>
+    <dependency><groupId>com.anthropic</groupId><artifactId>anthropic-java</artifactId><version>3.12.0</version></dependency>
     <dependency><groupId>org.apache.pdfbox</groupId><artifactId>pdfbox</artifactId><version>3.0.8</version></dependency>
     <dependency><groupId>org.springdoc</groupId><artifactId>springdoc-openapi-starter-webmvc-ui</artifactId><version>${springdoc.version}</version></dependency>
 
@@ -73,6 +74,24 @@
   </build>
 
   <profiles>
+    <!-- mvn verify -Pgolden-live: Golden-Tests gegen das echte Modell, Aufzeichnungen erneuern (NFR-TST-3).
+         Mit -Drci.golden.write-baseline=true wird testdata/baseline.json neu geschrieben. -->
+    <profile>
+      <id>golden-live</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <test>GoldenExtractionTests</test>
+              <systemPropertyVariables>
+                <rci.llm.mode>record</rci.llm.mode>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
     <!-- mvn -Pfrontend package: übernimmt das gebaute Angular-Bundle (frontend/dist) ins JAR -->
     <profile>
       <id>frontend</id>
