@@ -15,6 +15,9 @@ COPY --from=web /src/frontend/dist /src/frontend/dist
 RUN mvn -q -B -Pfrontend -DskipTests package && cp target/restaurant-cost-intelligence-*.jar /app.jar
 
 FROM eclipse-temurin:25-jre
+# OCR-Gegenprüfung für Scans und Fotos (FR-EXT-1)
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-deu \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 1001 rci && mkdir -p /data/files && chown -R rci /data
 USER rci
 COPY --from=app /app.jar /app/app.jar
