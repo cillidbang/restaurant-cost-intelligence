@@ -1,0 +1,176 @@
+{
+  "file": "14-frischdienst-rundung.pdf",
+  "sha256": "a5a24ddf8d7b4ab1fc25f91bb080a2595c7f4f0f67d1cb6d9b25f3a1a43de96d",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Steuer je Zeile gerundet und summiert → Rundungsdifferenz zur Summenrechnung"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "FA-26-56003",
+    "invoiceDate": "2026-11-14",
+    "deliveryDate": null,
+    "dueDate": "2026-12-05",
+    "paymentTerms": "Zahlbar innerhalb 21 Tagen netto.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Frischdienst Alpenland GmbH",
+      "vatId": "DE264513879",
+      "iban": "DE77701500000055120088"
+    },
+    "currency": "EUR",
+    "totalNet": "42.54",
+    "totalTax": "5.51",
+    "totalGross": "48.05",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "21.37",
+        "tax": "1.49"
+      },
+      {
+        "rate": 19,
+        "net": "21.17",
+        "tax": "4.02"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "FD1201",
+      "rawDescription": "Zitronensaft 0,5L Fl.",
+      "quantity": "3",
+      "rawUnit": "Fl",
+      "packageCount": "1",
+      "packageContent": "0.5",
+      "packageUnit": "l",
+      "netUnitPrice": "1.49",
+      "netTotalPrice": "4.47",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zitronensaft",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "FD1202",
+      "rawDescription": "Essig Branntwein 5% 1L",
+      "quantity": "3",
+      "rawUnit": "Fl",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "l",
+      "netUnitPrice": "0.89",
+      "netTotalPrice": "2.67",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Essig",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "FD1203",
+      "rawDescription": "Senf mittelscharf 1kg Eimer",
+      "quantity": "1",
+      "rawUnit": "Ei",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": "3.29",
+      "netTotalPrice": "3.29",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Senf",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "FD1204",
+      "rawDescription": "Pfeffer schwarz gem. 500g",
+      "quantity": "1",
+      "rawUnit": "Ds",
+      "packageCount": "1",
+      "packageContent": "500",
+      "packageUnit": "g",
+      "netUnitPrice": "8.49",
+      "netTotalPrice": "8.49",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Pfeffer schwarz",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "FD1205",
+      "rawDescription": "Salz jodiert 1kg",
+      "quantity": "5",
+      "rawUnit": "Pk",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": "0.49",
+      "netTotalPrice": "2.45",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Salz",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "FD5011",
+      "rawDescription": "Eistee Pfirsich 0,33 Dose",
+      "quantity": "7",
+      "rawUnit": "Ds",
+      "packageCount": "1",
+      "packageContent": "0.33",
+      "packageUnit": "l",
+      "netUnitPrice": "0.59",
+      "netTotalPrice": "4.13",
+      "taxRate": 19,
+      "kind": "GOODS",
+      "expectedIngredient": "Eistee",
+      "sourcePage": 1
+    },
+    {
+      "position": 7,
+      "articleNumber": "FD9120",
+      "rawDescription": "Spülschwamm 10er",
+      "quantity": "3",
+      "rawUnit": "Pk",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "1.29",
+      "netTotalPrice": "3.87",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 8,
+      "articleNumber": "FD9121",
+      "rawDescription": "Müllbeutel 120L 25St",
+      "quantity": "3",
+      "rawUnit": "Rl",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "4.39",
+      "netTotalPrice": "13.17",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": [
+    {
+      "code": "TAX_ROUNDING_DEVIATION",
+      "detail": "Steuer gedruckt 5.51, auf Summen gerechnet 5.52; innerhalb Toleranz, nicht blockierend"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "file": "12-frischdienst-rabatte.pdf",
+  "sha256": "a63a3d80d6287a2eb387cb0e1bf9d864e321e9c56558e41aa7ff7b244dbf07f6",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Zeilenrabatt (Aktion) als eigene Zeile",
+    "Rechnungsrabatt 3 % je Steuersatz"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "FA-26-54011",
+    "invoiceDate": "2026-10-15",
+    "deliveryDate": null,
+    "dueDate": "2026-11-05",
+    "paymentTerms": "Zahlbar innerhalb 21 Tagen netto.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Frischdienst Alpenland GmbH",
+      "vatId": "DE264513879",
+      "iban": "DE77701500000055120088"
+    },
+    "currency": "EUR",
+    "totalNet": "207.48",
+    "totalTax": "23.53",
+    "totalGross": "231.01",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "132.43",
+        "tax": "9.27"
+      },
+      {
+        "rate": 19,
+        "net": "75.05",
+        "tax": "14.26"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "FD1101",
+      "rawDescription": "Hähnchenkeulen frisch 5kg",
+      "quantity": "2",
+      "rawUnit": "Kt",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "kg",
+      "netUnitPrice": "21.50",
+      "netTotalPrice": "43.00",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Hähnchenkeule",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "FD2040",
+      "rawDescription": "Feta Salzlake 900g Dose",
+      "quantity": "8",
+      "rawUnit": "Ds",
+      "packageCount": "1",
+      "packageContent": "0.9",
+      "packageUnit": "kg",
+      "netUnitPrice": "6.40",
+      "netTotalPrice": "51.20",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Feta",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": null,
+      "rawDescription": "Aktionsrabatt Feta 10 %",
+      "quantity": "1",
+      "rawUnit": "PS",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "-5.12",
+      "netTotalPrice": "-5.12",
+      "taxRate": 7,
+      "kind": "DISCOUNT",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "FD3302",
+      "rawDescription": "Basmatireis 5kg",
+      "quantity": "4",
+      "rawUnit": "Sack",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "kg",
+      "netUnitPrice": "11.90",
+      "netTotalPrice": "47.60",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Reis",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "FD5010",
+      "rawDescription": "Ayran 20x0,25",
+      "quantity": "3",
+      "rawUnit": "Kt",
+      "packageCount": "20",
+      "packageContent": "0.25",
+      "packageUnit": "l",
+      "netUnitPrice": "12.80",
+      "netTotalPrice": "38.40",
+      "taxRate": 19,
+      "kind": "GOODS",
+      "expectedIngredient": "Ayran",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "FD9100",
+      "rawDescription": "Alufolie 45cm x 150m",
+      "quantity": "2",
+      "rawUnit": "Rl",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "18.90",
+      "netTotalPrice": "37.80",
+      "taxRate": 19,
+      "kind": "NON_FOOD",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 7,
+      "articleNumber": null,
+      "rawDescription": "Rechnungsrabatt 3 % auf Warenwert 7 %",
+      "quantity": "1",
+      "rawUnit": "PS",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "-4.25",
+      "netTotalPrice": "-4.25",
+      "taxRate": 7,
+      "kind": "DISCOUNT",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    },
+    {
+      "position": 8,
+      "articleNumber": null,
+      "rawDescription": "Rechnungsrabatt 3 % auf Warenwert 19 %",
+      "quantity": "1",
+      "rawUnit": "PS",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "-1.15",
+      "netTotalPrice": "-1.15",
+      "taxRate": 19,
+      "kind": "DISCOUNT",
+      "expectedIngredient": null,
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

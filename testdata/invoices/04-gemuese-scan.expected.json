@@ -1,0 +1,136 @@
+{
+  "file": "04-gemuese-scan.pdf",
+  "sha256": "ff162add4608bdbc43d560d3567179817145954cbe8091740cc69e0f0287aab8",
+  "format": "SCANNED_PDF",
+  "covers": [
+    "Gescannte PDF (nur Bild, leicht schief, Rauschen)",
+    "Gemüsehändler"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "4793/26",
+    "invoiceDate": "2026-10-19",
+    "deliveryDate": null,
+    "dueDate": null,
+    "paymentTerms": "Sofort zahlbar ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gemüse Huber e.K.",
+      "vatId": "DE298765432",
+      "iban": "DE45701600000000471100"
+    },
+    "currency": "EUR",
+    "totalNet": "78.25",
+    "totalTax": "5.48",
+    "totalGross": "83.73",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "78.25",
+        "tax": "5.48"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "T22",
+      "rawDescription": "Tomaten Rispe lose",
+      "quantity": "6.000",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "3.10",
+      "netTotalPrice": "18.60",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Tomate",
+      "sourcePage": 1,
+      "ingredientAmbiguous": true,
+      "note": "Rispentomate vs. Roma: gleiche Zutat oder nicht? (Vergleichbarkeit, siehe Ticket #7)"
+    },
+    {
+      "position": 2,
+      "articleNumber": "Z03",
+      "rawDescription": "Zwiebel rot 5kg Sack",
+      "quantity": "1",
+      "rawUnit": "Sack",
+      "packageCount": "1",
+      "packageContent": "5",
+      "packageUnit": "kg",
+      "netUnitPrice": "8.90",
+      "netTotalPrice": "8.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Zwiebel rot",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "A01",
+      "rawDescription": "Auberginen lose",
+      "quantity": "4.500",
+      "rawUnit": "kg",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "2.80",
+      "netTotalPrice": "12.60",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Aubergine",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "P15",
+      "rawDescription": "Peperoni grün mild 1kg",
+      "quantity": "2",
+      "rawUnit": "Kiste",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": "7.40",
+      "netTotalPrice": "14.80",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Peperoni grün",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "K31",
+      "rawDescription": "Petersilie glatt Bund",
+      "quantity": "15",
+      "rawUnit": "Bd",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "0.79",
+      "netTotalPrice": "11.85",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Petersilie",
+      "sourcePage": 1
+    },
+    {
+      "position": 6,
+      "articleNumber": "S08",
+      "rawDescription": "Salat Eisberg",
+      "quantity": "10",
+      "rawUnit": "Stk",
+      "packageCount": null,
+      "packageContent": null,
+      "packageUnit": null,
+      "netUnitPrice": "1.15",
+      "netTotalPrice": "11.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Eisbergsalat",
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}

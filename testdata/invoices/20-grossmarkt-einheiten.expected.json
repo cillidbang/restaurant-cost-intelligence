@@ -1,0 +1,153 @@
+{
+  "file": "20-grossmarkt-einheiten.pdf",
+  "sha256": "518585cccc3c69a3f8913ffbe3c6115705b1869e4d7fcf9961467c255d2a538f",
+  "format": "TEXT_PDF",
+  "covers": [
+    "Text-PDF",
+    "Einheiten-Sonderfälle: 180 Stück, 1 L, 25 kg, Eimer, Öl in l, g-Gebinde"
+  ],
+  "duplicateOf": null,
+  "documentType": "INVOICE",
+  "invoice": {
+    "invoiceNumber": "RE 2026-113990",
+    "invoiceDate": "2026-11-18",
+    "deliveryDate": "2026-11-18",
+    "dueDate": "2026-12-02",
+    "paymentTerms": "Zahlbar innerhalb 14 Tagen ohne Abzug.",
+    "referencedInvoiceNumber": null,
+    "supplier": {
+      "name": "Gastro Großmarkt Süd GmbH & Co. KG",
+      "vatId": "DE811234561",
+      "iban": "DE12701500000012345678"
+    },
+    "currency": "EUR",
+    "totalNet": "169.47",
+    "totalTax": "11.86",
+    "totalGross": "181.33",
+    "taxBreakdown": [
+      {
+        "rate": 7,
+        "net": "169.47",
+        "tax": "11.86"
+      }
+    ]
+  },
+  "items": [
+    {
+      "position": 1,
+      "articleNumber": "310450",
+      "rawDescription": "EIER BH M KL.A 180ST KRT",
+      "quantity": "1",
+      "rawUnit": "KRT",
+      "packageCount": "180",
+      "packageContent": "1",
+      "packageUnit": "pcs",
+      "netUnitPrice": "39.60",
+      "netTotalPrice": "39.60",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Ei",
+      "sourcePage": 1
+    },
+    {
+      "position": 2,
+      "articleNumber": "305001",
+      "rawDescription": "VOLLMILCH 3,5% 1L",
+      "quantity": "12",
+      "rawUnit": "ST",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "l",
+      "netUnitPrice": "1.19",
+      "netTotalPrice": "14.28",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Milch",
+      "sourcePage": 1
+    },
+    {
+      "position": 3,
+      "articleNumber": "502250",
+      "rawDescription": "WEIZENMEHL TYPE 405 25KG",
+      "quantity": "1",
+      "rawUnit": "SCK",
+      "packageCount": "1",
+      "packageContent": "25",
+      "packageUnit": "kg",
+      "netUnitPrice": "17.90",
+      "netTotalPrice": "17.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Weizenmehl",
+      "sourcePage": 1
+    },
+    {
+      "position": 4,
+      "articleNumber": "306610",
+      "rawDescription": "JOGHURT GRIECH. ART 10% 10KG EIMER",
+      "quantity": "1",
+      "rawUnit": "EI",
+      "packageCount": "1",
+      "packageContent": "10",
+      "packageUnit": "kg",
+      "netUnitPrice": "32.50",
+      "netTotalPrice": "32.50",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Joghurt",
+      "sourcePage": 1
+    },
+    {
+      "position": 5,
+      "articleNumber": "204120",
+      "rawDescription": "SONNENBLUMENOEL 10L KAN",
+      "quantity": "2",
+      "rawUnit": "KAN",
+      "packageCount": "1",
+      "packageContent": "10",
+      "packageUnit": "l",
+      "netUnitPrice": "24.90",
+      "netTotalPrice": "49.80",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Sonnenblumenöl",
+      "sourcePage": 1,
+      "note": "Volumen; Umrechnung in kg nur mit Dichte-Regel"
+    },
+    {
+      "position": 6,
+      "articleNumber": "110200",
+      "rawDescription": "KNOBLAUCH GESCHAELT 1KG BTL",
+      "quantity": "1",
+      "rawUnit": "BTL",
+      "packageCount": "1",
+      "packageContent": "1",
+      "packageUnit": "kg",
+      "netUnitPrice": "8.90",
+      "netTotalPrice": "8.90",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Knoblauch",
+      "sourcePage": 1,
+      "ingredientAmbiguous": true,
+      "note": "geschält vs. Netz-Knoblauch aus 03: vergleichbar?"
+    },
+    {
+      "position": 7,
+      "articleNumber": "401118",
+      "rawDescription": "OREGANO GEREBELT 300G DS",
+      "quantity": "1",
+      "rawUnit": "DS",
+      "packageCount": "1",
+      "packageContent": "300",
+      "packageUnit": "g",
+      "netUnitPrice": "6.49",
+      "netTotalPrice": "6.49",
+      "taxRate": 7,
+      "kind": "GOODS",
+      "expectedIngredient": "Oregano",
+      "sourcePage": 1
+    }
+  ],
+  "expectedFindings": []
+}
