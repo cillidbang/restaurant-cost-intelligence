@@ -1,0 +1,468 @@
+<!doctype html>
+<!--
+  PROTOTYP – Wegwerfcode, nicht in main übernehmen.
+  Frage (Ticket #10): Wie soll sich die Prüfansicht anfühlen?
+  Drei grundverschiedene Varianten, umschaltbar über ?variant=A|B|C, Pfeiltasten ← → oder die Leiste unten.
+  Daten: Rechnungen 12 (Rabatte) und 15 (Rechenfehler) aus testdata/, Befunde nach Ticket #9.
+  Das Original wird als HTML nachgestellt; in der echten App ist das der pdf.js-Viewer.
+  Keine Persistenz: Neu laden setzt alles zurück.
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prüfansicht Prototyp</title>
+<style>
+:root{--bg:#f4f4f2;--panel:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#dcdcd6;--red:#c62828;--redbg:#fdecea;--yel:#b26a00;--yelbg:#fff4e0;--grn:#2e7d32;--grnbg:#e8f5e9;--blue:#1f5fbf;--bluebg:#e7efff;--hl:#fff3a6}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px}
+button.primary{background:var(--grn);border-color:var(--grn);color:#fff}
+button.primary:disabled{background:#9e9e9e;border-color:#9e9e9e;cursor:not-allowed}
+button.danger{color:var(--red)}
+button.small{padding:2px 7px;font-size:12px}
+input,select{font:inherit;padding:3px 5px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.dot.r{background:var(--red)}.dot.y{background:#f0a400}.dot.g{background:var(--grn)}
+.sev{font-size:11px;font-weight:600;padding:1px 6px;border-radius:9px;white-space:nowrap}
+.sev.BLOCKING{background:var(--redbg);color:var(--red)}.sev.WARNING{background:var(--yelbg);color:var(--yel)}.sev.INFO{background:var(--bluebg);color:var(--blue)}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eee;white-space:nowrap}
+.chip.alias{background:var(--grnbg);color:var(--grn)}.chip.proposal{background:var(--yelbg);color:var(--yel)}.chip.new{background:var(--yelbg);color:var(--yel);border:1px dashed var(--yel)}.chip.manual{background:var(--grnbg);color:var(--grn)}
+.muted{color:var(--mute)}
+button.primary kbd{background:#fff3;color:#fff;border-color:#fff8}
+kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fafafa}
+
+/* nachgestelltes Original */
+.paper{background:#fff;box-shadow:0 1px 4px #0002;padding:28px 30px;font:12px/1.35 "Courier New",monospace;color:#222;width:max-content}
+.paper .ln{padding:1px 4px;border-radius:3px;white-space:pre;position:relative}
+.paper .ln.row{cursor:pointer}
+.paper .ln.hl{background:var(--hl);outline:2px solid #e0b800}
+.paper .big{font:bold 16px system-ui}
+
+/* Umschalter */
+#switcher{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:6px 8px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 18px #0005;z-index:99;font-size:13px}
+#switcher button{background:#333;color:#fff;border:none;border-radius:999px;width:28px;height:28px;padding:0}
+#statebtn{position:fixed;bottom:14px;left:14px;z-index:99;background:#111;color:#fff;border:none;border-radius:999px}
+#state{position:fixed;bottom:56px;left:14px;width:380px;max-height:60vh;overflow:auto;background:#111;color:#cfe;font:11px/1.35 ui-monospace,monospace;padding:10px;border-radius:8px;z-index:99;white-space:pre;display:none}
+
+/* Variante A */
+.A{display:grid;grid-template-columns:190px minmax(360px,38%) 1fr;height:100vh}
+.A .inbox{border-right:1px solid var(--line);background:#fbfbf9;overflow:auto}
+.A .inbox h3{margin:12px;font-size:12px;text-transform:uppercase;color:var(--mute)}
+.A .inbox .it{padding:8px 12px;border-bottom:1px solid #eee;cursor:pointer}
+.A .inbox .it.sel{background:var(--bluebg)}
+.A .inbox .it.off{opacity:.55;cursor:default}
+.A .docpane{overflow:auto;padding:18px;background:#e9e9e5}
+.A .work{overflow:auto;padding:14px 16px 90px;background:var(--panel)}
+.A .head{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.A .head label{font-size:11px;color:var(--mute);display:block}
+.A table{width:100%;border-collapse:collapse;font-size:13px}
+.A th{font-size:11px;text-align:left;color:var(--mute);border-bottom:1px solid var(--line);padding:4px}
+.A td{border-bottom:1px solid #eee;padding:4px;vertical-align:middle}
+.A td:nth-child(3){max-width:150px}
+.A select{max-width:150px}
+.A tr.sel>td{background:#f3f7ff}
+.A tr.detail td{background:#f8f9fc;padding:8px 10px 10px 34px}
+.A .bar{display:flex;gap:8px;align-items:center;margin:8px 0}
+.A .foot{position:sticky;bottom:-90px;background:#fff;border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;align-items:center}
+.A input.w{width:70px}
+.fd{display:flex;gap:8px;align-items:center;margin:3px 0;flex-wrap:wrap}
+
+/* Variante B */
+.B{max-width:820px;margin:0 auto;padding:20px 16px 100px}
+.B .top{display:flex;justify-content:space-between;align-items:baseline}
+.B .prog{height:8px;background:#ddd;border-radius:4px;overflow:hidden;margin:8px 0 18px}
+.B .prog div{height:100%;background:var(--grn)}
+.B .card{background:#fff;border-radius:10px;box-shadow:0 2px 10px #0001;padding:18px 20px;margin-bottom:14px}
+.B .card.cur{border-left:6px solid var(--red)}
+.B .card.cur.WARNING{border-left-color:#f0a400}
+.B .card h2{margin:6px 0 4px;font-size:19px}
+.B .snip{margin:12px 0;overflow:auto}
+.B .snip .paper{padding:10px 14px;min-width:0}
+.B .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 14px;margin:10px 0;font-size:13px}
+.B .facts b{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.B .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.B .acts button{padding:8px 12px}
+.B .rest summary{cursor:pointer;color:var(--mute)}
+.B .rest table{width:100%;font-size:13px;border-collapse:collapse}
+.B .rest td{padding:3px 4px;border-bottom:1px solid #eee}
+.B .later{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Variante C */
+.C .topbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 14px}
+.C .stage{display:flex;justify-content:center;padding:24px 16px 100px;gap:0}
+.C .stage.open{padding-right:400px}
+.C .docwrap{position:relative}
+.C .paper{padding-right:40px}
+.C .paper .ln.row{border-left:5px solid transparent;margin-left:-9px}
+.C .paper .ln.row.r{border-left-color:var(--red);background:#fff6f5}
+.C .paper .ln.row.y{border-left-color:#f0a400;background:#fffaf0}
+.C .paper .ln.row.g{border-left-color:var(--grn)}
+.C .ann{position:absolute;left:100%;margin-left:12px;white-space:nowrap;font:12px system-ui;top:0}
+.C .ann .chip{margin-right:4px}
+.C .hdrann{font:12px system-ui;margin:2px 0}
+.C .drawer{position:fixed;top:49px;right:0;bottom:0;width:390px;background:#fff;border-left:1px solid var(--line);box-shadow:-4px 0 16px #0001;padding:14px 16px 90px;overflow:auto}
+.C .drawer h3{margin:4px 0 10px}
+.C .drawer .grid{display:grid;grid-template-columns:110px 1fr;gap:6px 8px;align-items:center}
+.C .drawer .f{border-top:1px solid #eee;margin-top:10px;padding-top:8px}
+.C .legend{font:12px system-ui;color:var(--mute);margin-bottom:8px}
+.banner{padding:10px 14px;border-radius:8px;margin:8px 0}
+.banner.ok{background:var(--grnbg);color:var(--grn)}
+.banner.no{background:var(--redbg);color:var(--red)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="statebtn">Zustand</button>
+<pre id="state"></pre>
+<div id="switcher"><button id="prev" title="vorige Variante">‹</button><span id="vlabel"></span><button id="next" title="nächste Variante">›</button></div>
+<script>
+// ---------------------------------------------------------------- Daten
+const ING0 = {
+  haehnchenkeule:{name:'Hähnchenkeule',unit:'kg',price:4.10},
+  feta:{name:'Feta',unit:'kg',price:6.20},
+  reis:{name:'Reis',unit:'kg',price:2.30},
+  joghurt:{name:'Joghurt',unit:'kg',price:2.40},
+  ayranpulver:{name:'Ayran-Pulver',unit:'kg',price:9.80},
+  gurke:{name:'Gurke',unit:'Stück',price:0.52},
+  tomate:{name:'Tomate',unit:'kg',price:2.08},
+  petersilie:{name:'Petersilie',unit:'Stück',price:0.75},
+  zitrone:{name:'Zitrone',unit:'kg',price:1.95},
+  zwiebel:{name:'Zwiebel',unit:'kg',price:0.95},
+};
+const KIND = {GOODS:'Ware',DEPOSIT:'Pfand',DEPOSIT_RETURN:'Leergut',DISCOUNT:'Rabatt',FEE:'Gebühr',NON_FOOD:'Non-Food'};
+const P = (pos,art,desc,qty,unit,pc,pcont,punit,price,total,rate,kind,map,link)=>({pos,art,desc,qty,unit,pc,pcont,punit,price,total,rate,kind,map,link,printedOk:false,outlierAck:false,line:'r'+pos});
+const DOCS0 = {
+  d12:{id:'d12',file:'12-frischdienst-rabatte.pdf',source:'Text-PDF',supplier:'Frischdienst Alpenland GmbH',supplierKnown:true,vatId:'DE264513879',number:'FA-26-54011',date:'15.10.2026',due:'05.11.2026',type:'Rechnung',status:'IN_REVIEW',
+    tax:{7:{net:132.43,tax:9.27},19:{net:75.05,tax:14.26}},gross:231.01,
+    items:[
+      P(1,'FD1101','Hähnchenkeulen frisch 5kg','2','Kt','1','5','kg',21.50,43.00,7,'GOODS',{type:'alias',ing:'haehnchenkeule'}),
+      P(2,'FD2040','Feta Salzlake 900g Dose','8','Ds','1','0.9','kg',6.40,51.20,7,'GOODS',{type:'alias',ing:'feta'}),
+      P(3,'','Aktionsrabatt Feta 10 %','1','PS',null,null,null,-5.12,-5.12,7,'DISCOUNT',null,{to:2,confirmed:false}),
+      P(4,'FD3302','Basmatireis 5kg','4','Sack','1','5','kg',11.90,47.60,7,'GOODS',{type:'proposal',ing:'reis'}),
+      P(5,'FD5010','Ayran 20x0,25','3','Kt','20','0.25','l',12.80,38.40,19,'GOODS',{type:'new',newName:'Ayran',newUnit:'l',similar:['joghurt','ayranpulver']}),
+      P(6,'FD9100','Alufolie 45cm x 150m','2','Rl',null,null,null,18.90,37.80,19,'NON_FOOD',null),
+      P(7,'','Rechnungsrabatt 3 % auf Warenwert 7 %','1','PS',null,null,null,-4.25,-4.25,7,'DISCOUNT',null),
+      P(8,'','Rechnungsrabatt 3 % auf Warenwert 19 %','1','PS',null,null,null,-1.15,-1.15,19,'DISCOUNT',null),
+    ]},
+  d15:{id:'d15',file:'15-gemuese-rechenfehler.pdf',source:'Text-PDF',supplier:'Gemüse Huber e.K.',supplierKnown:true,vatId:'DE298765432',number:'4802/26',date:'26.10.2026',due:'sofort',type:'Rechnung',status:'IN_REVIEW',
+    tax:{7:{net:45.00,tax:3.15}},gross:48.15,
+    items:[
+      P(1,'G12','Gurken Schlange','10','Stk',null,null,null,0.55,5.50,7,'GOODS',{type:'alias',ing:'gurke'}),
+      P(2,'T31','Tomaten Roma 6kg Kiste','3','Kiste','1','6','kg',6.90,21.70,7,'GOODS',{type:'alias',ing:'tomate'}),
+      P(3,'P04','Petersilie glatt Bund','10','Bd',null,null,null,0.79,7.90,7,'GOODS',{type:'alias',ing:'petersilie'}),
+      P(4,'Z07','Zitronen 5kg Kiste','1','Kiste','1','5','kg',9.90,9.90,7,'GOODS',{type:'alias',ing:'zitrone'}),
+    ]},
+};
+const STUBS = [
+  {label:'17 Metzgerei Brandl · RECHNUNGSKOPIE',note:'Dublette (gleiche Nummer wie 05)',dot:'r'},
+  {label:'07 Getränke Oberland',note:'PROCESSING · Extraktion läuft …',dot:''},
+  {label:'08 Getränke Oberland (ZUGFeRD)',note:'automatisch freigegeben',dot:'g'},
+];
+let ING, DOCS, ui;
+function reset(){ ING=structuredClone(ING0); DOCS=structuredClone(DOCS0); ui={doc:'d12',sel:null,skip:[],showRest:false,log:[]}; }
+reset();
+
+// ---------------------------------------------------------------- Rechnen
+const n = s=>s==null?null:Number(s);
+const eur = v=>v==null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const dec = (v,d=2)=>v==null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const doc = ()=>DOCS[ui.doc];
+const item = (d,pos)=>d.items.find(i=>i.pos===pos);
+function ingOf(p){ if(!p.map) return null; if(['alias','proposal','manual'].includes(p.map.type)) return ING[p.map.ing]; return null; }
+function baseQty(p){
+  const ing=ingOf(p); if(!ing) return null;
+  let a,u; const q=n(p.qty);
+  if(p.pc){ a=q*n(p.pc)*n(p.pcont); u=p.punit; } else { a=q; u={Stk:'Stück',Bd:'Stück',kg:'kg',l:'l'}[p.unit]||p.unit; }
+  if(u==='g'){a/=1000;u='kg'} if(u==='ml'){a/=1000;u='l'}
+  return u===ing.unit?{a,u}:null;
+}
+function effective(d,p){
+  if(p.kind!=='GOODS') return null;
+  let e=p.total+d.items.filter(x=>x.kind==='DISCOUNT'&&x.link&&x.link.to===p.pos).reduce((s,x)=>s+x.total,0);
+  const pre=x=>x.total+d.items.filter(y=>y.kind==='DISCOUNT'&&y.link&&y.link.to===x.pos).reduce((s,y)=>s+y.total,0);
+  for(const inv of d.items.filter(x=>x.kind==='DISCOUNT'&&!x.link&&x.rate===p.rate)){
+    const goods=d.items.filter(x=>x.kind==='GOODS'&&x.rate===p.rate);
+    const sum=goods.reduce((s,x)=>s+pre(x),0);
+    e+=inv.total*pre(p)/sum;
+  }
+  return e;
+}
+function norm(d,p){ const b=baseQty(p), e=effective(d,p); return b&&e!=null?{price:e/b.a,unit:b.u,qty:b.a,eff:e}:null; }
+
+// ---------------------------------------------------------------- Prüfbefunde (Regeln aus Ticket #9)
+function findings(d){
+  const f=[];
+  for(const p of d.items){
+    const q=n(p.qty);
+    if(q!=null&&p.price!=null&&p.total!=null&&p.kind!=='DISCOUNT'){
+      const calc=q*p.price, tol=Math.abs(q)*0.005+0.01;
+      if(Math.abs(calc-p.total)>tol&&!p.printedOk) f.push({sev:'BLOCKING',code:'LINE_TOTAL_MISMATCH',pos:p.pos,
+        title:'Rechenfehler in der Position',text:`${p.qty} × ${dec(p.price)} = ${dec(calc)}, gedruckt ${dec(p.total)}`,
+        acts:[['printed','Gedruckter Betrag gilt ('+dec(p.total)+')'],['fixtotal','Betrag auf '+dec(calc)+' korrigieren']]});
+    }
+    if(p.kind==='GOODS'){
+      if(p.map&&p.map.type==='new') f.push({sev:'BLOCKING',code:'NEW_INGREDIENT',pos:p.pos,title:`Neue Zutat „${p.map.newName}“ anlegen?`,
+        text:`Vorschlag: Basiseinheit ${p.map.newUnit}. Ähnlich vorhanden: ${p.map.similar.map(s=>ING[s].name).join(', ')}`,
+        acts:[['create',`„${p.map.newName}“ (${p.map.newUnit}) anlegen`],...p.map.similar.map(s=>['pick:'+s,ING[s].name+' verwenden']),['kind:NON_FOOD','ist keine Ware']]});
+      else if(!ingOf(p)) f.push({sev:'BLOCKING',code:'NO_INGREDIENT',pos:p.pos,title:'Ware ohne Zutat',text:'Bitte eine Zutat wählen.',acts:[]});
+      else if(!baseQty(p)) f.push({sev:'BLOCKING',code:'MISSING_CONVERSION',pos:p.pos,title:'Umrechnungsregel fehlt',text:`${p.unit} → ${ingOf(p).unit}`,acts:[]});
+      if(p.map&&p.map.type==='proposal') f.push({sev:'WARNING',code:'LLM_PROPOSAL',pos:p.pos,title:`Zuordnung vorgeschlagen: ${ING[p.map.ing].name}`,
+        text:`Kein Alias für „${p.desc}“. Das LLM schlägt „${ING[p.map.ing].name}“ vor; wird bei Freigabe als Alias gespeichert.`,acts:[['confirm','Übernehmen']]});
+      const nm=norm(d,p), ing=ingOf(p);
+      if(nm&&ing&&ing.price&&!p.outlierAck){ const dev=nm.price/ing.price-1;
+        if(Math.abs(dev)>0.30) f.push({sev:'WARNING',code:'PRICE_OUTLIER',pos:p.pos,title:'Auffälliger Preis',
+          text:`${dec(nm.price,2)} €/${nm.unit} statt Kalkulationspreis ${dec(ing.price)} €/${ing.unit} (${dev>0?'+':''}${Math.round(dev*100)} %)`,acts:[['ack','Preis stimmt']]}); }
+    }
+    if(p.kind==='DISCOUNT'&&p.link&&!p.link.confirmed) f.push({sev:'WARNING',code:'DISCOUNT_LINK',pos:p.pos,title:`Zeilenrabatt gehört zu Pos. ${p.link.to}?`,
+      text:`„${p.desc}“ wird mit „${item(d,p.link.to).desc}“ verrechnet.`,acts:[['link','Verknüpfung bestätigen'],['unlink','als Rechnungsrabatt behandeln']]});
+    if(p.kind==='DISCOUNT'&&!p.link) f.push({sev:'INFO',code:'INVOICE_DISCOUNT',pos:p.pos,title:'Rechnungsrabatt verteilt',
+      text:'anteilig auf Pos. '+d.items.filter(x=>x.kind==='GOODS'&&x.rate===p.rate).map(x=>x.pos).join(', '),acts:[]});
+  }
+  for(const r of Object.keys(d.tax)){
+    const s=d.items.filter(i=>i.rate==r).reduce((a,i)=>a+i.total,0);
+    if(Math.abs(s-d.tax[r].net)>0.01) f.push({sev:'BLOCKING',code:'SUM_MISMATCH',pos:null,title:`Summe ${r} % stimmt nicht`,
+      text:`Positionen ${dec(s)} ≠ gedruckt netto ${dec(d.tax[r].net)}. Die Rechnungssumme basiert auf den gedruckten Positionsbeträgen.`,acts:[]});
+  }
+  return f;
+}
+const order={BLOCKING:0,WARNING:1,INFO:2};
+function posColor(d,p,f){ const m=f.filter(x=>x.pos===p.pos); return m.some(x=>x.sev==='BLOCKING')?'r':m.some(x=>x.sev==='WARNING')?'y':'g'; }
+function counts(f){ return {b:f.filter(x=>x.sev==='BLOCKING').length,w:f.filter(x=>x.sev==='WARNING').length,i:f.filter(x=>x.sev==='INFO').length}; }
+
+// ---------------------------------------------------------------- Aktionen
+function act(a,pos){
+  const d=doc(), p=pos!=null?item(d,pos):null;
+  d.dirty=true;
+  if(a==='printed') p.printedOk=true;
+  else if(a==='fixtotal') p.total=Math.round(n(p.qty)*p.price*100)/100;
+  else if(a==='confirm') p.map.type='manual';
+  else if(a==='ack') p.outlierAck=true;
+  else if(a==='link') p.link.confirmed=true;
+  else if(a==='unlink') p.link=null;
+  else if(a==='create'){ const id='new_'+p.pos; ING[id]={name:p.map.newName,unit:p.map.newUnit,price:null}; p.map={type:'manual',ing:id}; ui.log.push(`Zutat „${ING[id].name}“ angelegt`); }
+  else if(a.startsWith('pick:')) p.map={type:'manual',ing:a.slice(5)};
+  else if(a.startsWith('kind:')){ p.kind=a.slice(5); if(p.kind!=='GOODS') p.map=null; else if(!p.map) p.map={type:null}; }
+  else if(a==='allsafe'){ for(const x of d.items){ if(x.map&&x.map.type==='proposal') x.map.type='manual'; if(x.link&&!x.link.confirmed) x.link.confirmed=true; } }
+  else if(a==='approve'){ const nAlias=d.items.filter(x=>x.map&&x.map.type==='manual').length, nPrice=d.items.filter(x=>x.kind==='GOODS').length;
+    d.status='APPROVED'; ui.log.push(`${d.number} freigegeben: ${nPrice} Preisdatensätze, ${nAlias} Alias gespeichert`); }
+  else if(a==='reject'){ d.status='REJECTED'; ui.log.push(`${d.number} abgelehnt`); }
+  else if(a==='reprocess'){ if(d.dirty&&d.edited&&!confirm('Deine Korrekturen an diesem Beleg gehen verloren. Erneut verarbeiten?')) return;
+    DOCS[d.id]=structuredClone(DOCS0[d.id]); ui.log.push(`${d.number}: neuer Extraktionslauf, Prüfentwurf ersetzt`); }
+  else if(a==='next'){ const ids=Object.keys(DOCS); ui.doc=ids[(ids.indexOf(ui.doc)+1)%ids.length]; ui.sel=null; ui.skip=[]; }
+  else if(a.startsWith('doc:')){ ui.doc=a.slice(4); ui.sel=null; ui.skip=[]; }
+  else if(a==='sel'){ ui.sel=ui.sel===pos?null:pos; }
+  else if(a==='close'){ ui.sel=null; }
+  else if(a==='skip'){ ui.skip.push(pos+'|'+arguments[2]); }
+  else if(a==='rest') ui.showRest=!ui.showRest;
+  if(!['sel','close','skip','rest','next'].includes(a)&&!a.startsWith('doc:')) d.edited=true;
+  render();
+}
+function setField(pos,field,val){
+  const d=doc(), p=item(d,pos); d.edited=d.dirty=true;
+  if(field==='kind') return act('kind:'+val,pos);
+  if(field==='ing'){ p.map={type:'manual',ing:val}; }
+  else if(['price','total'].includes(field)) p[field]=Number(String(val).replace(',','.'));
+  else if(field==='qty') p.qty=String(val).replace(',','.');
+  render();
+}
+
+// ---------------------------------------------------------------- gemeinsame Bausteine
+function paper(d,{hl=[],rowAttr=()=>'' ,ann=null,only=null}={}){
+  const pad=(s,w,r)=>{s=String(s??'');return r?s.padStart(w):s.padEnd(w).slice(0,w)};
+  const rows=d.items.map(p=>({id:p.line,pos:p.pos,txt:pad(p.pos,3)+' '+pad(p.art,7)+' '+pad(p.desc,34)+' '+pad(dec(n(p.qty),n(p.qty)%1?3:0),5,1)+' '+pad(p.unit,5)+' '+pad(dec(p.price),8,1)+' '+pad(dec(p.total),9,1)+' '+pad(p.rate+'%',4,1)}));
+  const orig=DOCS0[d.id];
+  rows.forEach(r=>{ const o=orig.items.find(x=>x.pos===r.pos); r.txt=r.txt.replace(pad(dec(item(d,r.pos).total),9,1),pad(dec(o.total),9,1)); });
+  let h='';
+  const L=(id,t,cls='')=>{ if(only&&!only.includes(id)) return; h+=`<div class="ln ${cls} ${hl.includes(id)?'hl':''}" data-line="${id}" ${rowAttr(id)}>${t}${ann?ann(id):''}</div>`; };
+  L('h1',`<span class="big">${d.supplier}</span>`); L('h2',`USt-IdNr. ${d.vatId}`); L('h3',' ');
+  L('h4',`${d.type.toUpperCase()}  Nr. ${d.number}        Datum ${d.date}`); L('h5',`Fällig: ${d.due}`); L('h6',' ');
+  L('th','Pos Art.-Nr. Bezeichnung                         Menge Einh.    Preis    Betrag USt.');
+  L('tl','─'.repeat(84));
+  rows.forEach(r=>L(r.id,r.txt,'row'));
+  L('tl2','─'.repeat(84));
+  for(const [r,t] of Object.entries(d.tax)) L('s'+r,pad('Netto '+r+' %',60)+pad(dec(t.net),12,1)+'   USt '+pad(dec(t.tax),6,1));
+  L('sg',pad('Rechnungsbetrag',60)+pad(dec(d.gross),12,1)+' EUR');
+  return `<div class="paper">${h}</div>`;
+}
+function ingLabel(p){
+  if(p.kind!=='GOODS') return `<span class="chip">${KIND[p.kind]}</span>`;
+  if(!p.map||!p.map.type) return `<span class="chip new">keine Zutat</span>`;
+  if(p.map.type==='new') return `<span class="chip new">neu: ${p.map.newName}?</span>`;
+  const cls=p.map.type, t={alias:'Alias',proposal:'Vorschlag',manual:'bestätigt'}[cls];
+  return `<span class="chip ${cls}" title="${t}">${ING[p.map.ing].name}</span>`;
+}
+function ingSelect(p){
+  if(p.kind!=='GOODS') return '';
+  const cur=p.map&&['alias','proposal','manual'].includes(p.map.type)?p.map.ing:'';
+  return `<select data-f="ing" data-p="${p.pos}"><option value="" ${cur?'':'selected'}>${p.map&&p.map.type==='new'?'neu: '+p.map.newName+'?':'– Zutat –'}</option>${Object.entries(ING).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${v.name} (${v.unit})</option>`).join('')}</select>`;
+}
+function kindSelect(p){ return `<select data-f="kind" data-p="${p.pos}">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${k===p.kind?'selected':''}>${v}</option>`).join('')}</select>`; }
+function btns(f,cls=''){ return f.acts.map(([a,l],i)=>`<button class="${cls} ${i===0?'primary':''}" data-a="${a}" data-p="${f.pos??''}">${l}</button>`).join(' '); }
+function statusBanner(d){ return d.status==='APPROVED'?`<div class="banner ok">Freigegeben. Preise und Aliase sind gespeichert; Korrektur nur noch über eine neue Revision.</div>`:d.status==='REJECTED'?`<div class="banner no">Abgelehnt. Es wurden keine Preise und keine Aliase gespeichert.</div>`:''; }
+function approveReason(c){ return c.b?`${c.b} blockierende${c.b>1?'':'r'} Befund${c.b>1?'e':''} offen`:''; }
+
+// ---------------------------------------------------------------- Variante A: klassische Zweiteilung
+function VariantA(){
+  const d=doc(), f=findings(d), c=counts(f), sel=ui.sel!=null?item(d,ui.sel):null;
+  const inbox=Object.values(DOCS).map(x=>{const cc=counts(findings(x));return `<div class="it ${x.id===d.id?'sel':''}" data-a="doc:${x.id}"><span class="dot ${x.status!=='IN_REVIEW'?'g':cc.b?'r':cc.w?'y':'g'}"></span> <b>${x.supplier}</b><br><span class="muted">${x.number} · ${x.status==='IN_REVIEW'?(cc.b?cc.b+' blockierend':cc.w?cc.w+' Warnungen':'freigabebereit'):x.status}</span></div>`}).join('')
+    +STUBS.map(s=>`<div class="it off"><span class="dot ${s.dot}"></span> ${s.label}<br><span class="muted">${s.note}</span></div>`).join('');
+  const rows=d.items.map(p=>{
+    const nm=norm(d,p), pf=f.filter(x=>x.pos===p.pos&&x.sev!=='INFO'), info=f.filter(x=>x.pos===p.pos&&x.sev==='INFO');
+    let r=`<tr class="${ui.sel===p.pos?'sel':''}" data-a="sel" data-p="${p.pos}">
+      <td><span class="dot ${posColor(d,p,f)}"></span></td><td>${p.pos}</td><td>${p.desc}${p.link?`<br><span class="muted">↳ zu Pos. ${p.link.to}${p.link.confirmed?'':' (Vorschlag)'}</span>`:''}</td>
+      <td>${kindSelect(p)}</td><td><input class="w num" data-f="qty" data-p="${p.pos}" value="${dec(n(p.qty),n(p.qty)%1?3:0)}"> ${p.unit}${p.pc?`<br><span class="muted">à ${p.pc!=='1'?p.pc+'×':''}${dec(n(p.pcont),n(p.pcont)%1?2:0)} ${p.punit}</span>`:''}</td>
+      <td><input class="w num" data-f="price" data-p="${p.pos}" value="${dec(p.price)}"></td><td><input class="w num" data-f="total" data-p="${p.pos}" value="${dec(p.total)}"></td>
+      <td>${p.kind==='GOODS'?ingSelect(p):'<span class="muted">–</span>'}</td>
+      <td class="num">${nm?dec(nm.price)+' €/'+nm.unit:''}</td></tr>`;
+    if(ui.sel===p.pos&&(pf.length||info.length)) r+=`<tr class="detail"><td colspan="9">${[...pf,...info].map(x=>`<div class="fd"><span class="sev ${x.sev}">${x.sev==='BLOCKING'?'blockierend':x.sev==='WARNING'?'Warnung':'Info'}</span> <b>${x.title}</b> <span class="muted">${x.text}</span> ${btns(x,'small')}</div>`).join('')}</td></tr>`;
+    return r;
+  }).join('');
+  const docF=f.filter(x=>x.pos==null);
+  return `<div class="A">
+    <div class="inbox"><h3>Zu prüfen</h3>${inbox}</div>
+    <div class="docpane">${paper(d,{hl:sel?[sel.line]:[],rowAttr:id=>id.startsWith('r')?`data-a="sel" data-p="${id.slice(1)}"`:''})}</div>
+    <div class="work">
+      ${statusBanner(d)}
+      <div class="head">${[['Supplier',d.supplier+(d.supplierKnown?' ✓':'')],['Belegnummer',d.number],['Datum',d.date],['Fällig',d.due]].map(([l,v])=>`<div><label>${l}</label><input value="${v}" style="width:100%"></div>`).join('')}</div>
+      <div class="bar"><span class="sev BLOCKING">${c.b} blockierend</span><span class="sev WARNING">${c.w} Warnungen</span><span class="sev INFO">${c.i} Infos</span>
+        <span style="flex:1"></span><button data-a="allsafe">Alle Vorschläge übernehmen</button></div>
+      ${docF.map(x=>`<div class="fd"><span class="sev ${x.sev}">${x.sev==='BLOCKING'?'blockierend':'Warnung'}</span><b>${x.title}</b><span class="muted">${x.text}</span></div>`).join('')}
+      <table><thead><tr><th></th><th>Pos</th><th>Bezeichnung</th><th>Art</th><th>Menge</th><th>Preis</th><th>Betrag</th><th>Zutat</th><th class="num">€/Basis</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">Zeile anklicken: Original wird markiert, Befunde klappen auf.</p>
+      <div class="foot"><button class="danger" data-a="reject">Ablehnen</button><button data-a="reprocess">Erneut verarbeiten</button><span style="flex:1"></span>
+        <span class="muted">${approveReason(c)}</span><button class="primary" data-a="approve" ${c.b||d.status!=='IN_REVIEW'?'disabled':''}>Freigeben</button></div>
+    </div></div>`;
+}
+VariantA.title='Zweiteilung: Original | Tabelle';
+
+// ---------------------------------------------------------------- Variante B: Befund für Befund
+function VariantB(){
+  const d=doc(), f=findings(d), c=counts(f);
+  const open=f.filter(x=>x.sev!=='INFO').sort((a,b)=>order[a.sev]-order[b.sev]);
+  const todo=open.filter(x=>!ui.skip.includes(x.pos+'|'+x.code)), later=open.filter(x=>ui.skip.includes(x.pos+'|'+x.code));
+  const total=d._initialOpen??(d._initialOpen=open.length);
+  const done=Math.max(0,total-open.length);
+  const cur=todo[0]||null;
+  let main='';
+  if(d.status!=='IN_REVIEW') main=statusBanner(d)+`<div class="acts"><button class="primary" data-a="next">Nächster Beleg → <kbd>N</kbd></button></div>`;
+  else if(cur){
+    const p=cur.pos!=null?item(d,cur.pos):null, nm=p&&norm(d,p);
+    const lines=p?['th',p.line,...(p.link?['r'+p.link.to]:[]),...d.items.filter(x=>x.link&&x.link.to===p.pos).map(x=>x.line)]:['th',...Object.keys(d.tax).map(r=>'s'+r),'sg'];
+    main=`<div class="card cur ${cur.sev}">
+      <span class="sev ${cur.sev}">${cur.sev==='BLOCKING'?'blockiert die Freigabe':'Warnung'}</span> ${p?`<span class="muted">Pos. ${p.pos} · ${p.desc}</span>`:''}
+      <h2>${cur.title}</h2><div>${cur.text}</div>
+      <div class="snip">${paper(d,{only:lines,hl:p?[p.line]:[]})}</div>
+      ${p&&p.kind==='GOODS'?`<div class="facts"><div><b>Menge</b>${p.qty} ${p.unit}${p.pc?' à '+(p.pc!=='1'?p.pc+'×':'')+p.pcont+' '+p.punit:''}</div><div><b>Grundmenge</b>${nm?dec(nm.qty,nm.qty%1?3:0)+' '+nm.unit:'–'}</div><div><b>Effektiver Betrag</b>${nm?eur(nm.eff):'–'}</div><div><b>€ je Basiseinheit</b>${nm?dec(nm.price)+' €/'+nm.unit:'–'}${ingOf(p)&&ingOf(p).price?`<br><span class="muted">Kalk.: ${dec(ingOf(p).price)} €</span>`:''}</div></div>`:''}
+      <div class="acts">${cur.acts.map(([a,l],i)=>`<button class="${i===0?'primary':''}" data-a="${a}" data-p="${cur.pos??''}">${l} <kbd>${i+1}</kbd></button>`).join('')}
+        ${p&&p.kind==='GOODS'?ingSelect(p):''}
+        <button data-a="skip" data-p="${cur.pos??''}" data-c="${cur.code}">Später <kbd>S</kbd></button></div>
+    </div>`;
+  } else {
+    main=`<div class="card" style="border-left:6px solid ${c.b?'var(--red)':'var(--grn)'}"><h2>${c.b?'Noch blockiert':'Freigabebereit'}</h2>
+      <div class="muted">${c.b?approveReason(c)+' – zurückgestellte Punkte unten.':'Alle Positionen geprüft. Bei Freigabe entstehen Preise für '+d.items.filter(x=>x.kind==='GOODS').length+' Warenpositionen.'}</div>
+      <div class="acts"><button class="primary" data-a="approve" ${c.b?'disabled':''}>Freigeben <kbd>F</kbd></button><button class="danger" data-a="reject">Ablehnen</button><button data-a="reprocess">Erneut verarbeiten</button></div></div>`;
+  }
+  const green=d.items.filter(p=>posColor(d,p,f)==='g');
+  return `<div class="B">
+    <div class="top"><div><b style="font-size:18px">${d.supplier}</b> <span class="muted">· ${d.number} · ${d.date} · ${eur(d.gross)} · ${d.source}</span></div>
+      <select data-f="doc">${Object.values(DOCS).map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${x.supplier} ${x.number}</option>`).join('')}</select></div>
+    <div class="prog"><div style="width:${total?done/total*100:100}%"></div></div>
+    <div class="muted" style="margin:-12px 0 12px">${done} von ${total} Punkten erledigt · ${c.b} blockierend · ${c.w} Warnungen</div>
+    ${main}
+    ${later.length?`<div class="card"><b>Zurückgestellt</b><div class="later">${later.map(x=>`<span class="chip">${x.pos?'Pos. '+x.pos+': ':''}${x.title}</span>`).join('')}</div><div class="acts"><button data-a="unskip">wieder aufnehmen</button></div></div>`:''}
+    <div class="card rest"><details ${ui.showRest?'open':''}><summary data-a="rest">${green.length} Positionen ohne Befund (werden so übernommen)</summary>
+      <table>${green.map(p=>{const nm=norm(d,p);return `<tr><td>${p.pos}</td><td>${p.desc}</td><td>${ingLabel(p)}</td><td class="num">${eur(p.total)}</td><td class="num muted">${nm?dec(nm.price)+' €/'+nm.unit:''}</td></tr>`}).join('')}</table></details></div>
+    <p class="muted">Tastatur: <kbd>1</kbd>–<kbd>4</kbd> Aktion · <kbd>S</kbd> später · <kbd>F</kbd> freigeben · <kbd>N</kbd> nächster Beleg</p>
+  </div>`;
+}
+VariantB.title='Befund für Befund';
+
+// ---------------------------------------------------------------- Variante C: Dokument als Oberfläche
+function VariantC(){
+  const d=doc(), f=findings(d), c=counts(f), sel=ui.sel!=null?item(d,ui.sel):null;
+  const ann=id=>{
+    if(!id.startsWith('r')) return '';
+    const p=item(d,Number(id.slice(1))), nm=norm(d,p), pf=f.filter(x=>x.pos===p.pos&&x.sev!=='INFO');
+    return `<span class="ann">${ingLabel(p)}${nm?`<span class="muted">${dec(nm.price)} €/${nm.unit}</span> `:''}${p.link?`<span class="muted">↳ Pos. ${p.link.to}</span> `:''}${pf.map(x=>`<span class="sev ${x.sev}">${x.title}</span>`).join(' ')}</span>`;
+  };
+  const rowAttr=id=>id.startsWith('r')?`data-a="sel" data-p="${id.slice(1)}"`:'';
+  const colored=paper(d,{hl:sel?[sel.line]:[],rowAttr,ann}).replace(/class="ln row ([^"]*)" data-line="r(\d+)"/g,(m,rest,pos)=>`class="ln row ${posColor(d,item(d,+pos),f)} ${rest}" data-line="r${pos}"`);
+  const docF=f.filter(x=>x.pos==null);
+  let drawer='';
+  if(sel){
+    const pf=f.filter(x=>x.pos===sel.pos), nm=norm(d,sel);
+    drawer=`<div class="drawer"><button class="small" data-a="close" style="float:right">✕</button><h3>Pos. ${sel.pos} · ${sel.desc}</h3>
+      <div class="grid"><span>Positionsart</span>${kindSelect(sel)}
+        <span>Menge</span><span><input class="num" style="width:80px" data-f="qty" data-p="${sel.pos}" value="${dec(n(sel.qty),n(sel.qty)%1?3:0)}"> ${sel.unit}</span>
+        ${sel.pc?`<span>Gebinde</span><span>${sel.pc!=='1'?sel.pc+' × ':''}${sel.pcont} ${sel.punit}</span>`:''}
+        <span>Einzelpreis</span><input class="num" style="width:90px" data-f="price" data-p="${sel.pos}" value="${dec(sel.price)}">
+        <span>Betrag</span><input class="num" style="width:90px" data-f="total" data-p="${sel.pos}" value="${dec(sel.total)}">
+        ${sel.kind==='GOODS'?`<span>Zutat</span>${ingSelect(sel)}<span>Grundmenge</span><span>${nm?dec(nm.qty,nm.qty%1?3:0)+' '+nm.unit:'–'}</span><span>€/Basis</span><span>${nm?dec(nm.price)+' €/'+nm.unit:'–'}</span>`:''}
+      </div>
+      ${pf.map(x=>`<div class="f"><span class="sev ${x.sev}">${x.sev==='BLOCKING'?'blockierend':x.sev==='WARNING'?'Warnung':'Info'}</span> <b>${x.title}</b><div class="muted" style="margin:4px 0 6px">${x.text}</div>${btns(x,'small')}</div>`).join('')}
+      ${pf.length?'':'<div class="f muted">Keine Befunde.</div>'}
+    </div>`;
+  }
+  return `<div class="C">
+    <div class="topbar"><select data-f="doc">${Object.values(DOCS).map(x=>`<option value="${x.id}" ${x.id===d.id?'selected':''}>${x.supplier} · ${x.number}</option>`).join('')}</select>
+      <span class="sev BLOCKING">${c.b} blockierend</span><span class="sev WARNING">${c.w} Warnungen</span>
+      <span style="flex:1"></span><button data-a="allsafe">Alle Vorschläge übernehmen</button><button data-a="reprocess">Erneut verarbeiten</button><button class="danger" data-a="reject">Ablehnen</button>
+      <button class="primary" data-a="approve" ${c.b||d.status!=='IN_REVIEW'?'disabled':''} title="${approveReason(c)}">Freigeben</button></div>
+    <div class="stage ${sel?'open':''}"><div class="docwrap">
+      ${statusBanner(d)}
+      <div class="legend">Farbbalken links = Ampel je Position · rechts daneben: was das System verstanden hat · Zeile anklicken zum Bearbeiten</div>
+      <div class="hdrann"><span class="chip alias">Supplier erkannt: ${d.supplier} (bekannt)</span> <span class="chip alias">Nr. ${d.number}</span> <span class="chip alias">${d.type}</span></div>
+      ${docF.map(x=>`<div class="banner no">${x.title}: ${x.text}</div>`).join('')}
+      ${colored}
+    </div></div>${drawer}</div>`;
+}
+VariantC.title='Dokument als Oberfläche';
+
+// ---------------------------------------------------------------- Umschalter, Rendering, Events
+const VARIANTS={A:VariantA,B:VariantB,C:VariantC};
+const keys=Object.keys(VARIANTS);
+const variant=()=>{const v=new URLSearchParams(location.search).get('variant');return keys.includes(v)?v:'A'};
+function go(step){ const i=(keys.indexOf(variant())+step+keys.length)%keys.length; const u=new URL(location); u.searchParams.set('variant',keys[i]); history.replaceState(null,'',u); ui.sel=null; render(); }
+function render(){
+  const v=variant(); document.getElementById('app').innerHTML=VARIANTS[v]();
+  document.getElementById('vlabel').textContent=`${v} (${VARIANTS[v].title})`;
+  const d=doc(), f=findings(d);
+  document.getElementById('state').textContent=JSON.stringify({variante:v,beleg:d.number,status:d.status,korrigiert:!!d.edited,
+    befunde:f.map(x=>`${x.sev} ${x.code}${x.pos?' Pos.'+x.pos:''}`),
+    positionen:d.items.map(p=>{const nm=norm(d,p);return `${p.pos} ${posColor(d,p,f)} ${p.kind} ${p.map?(p.map.type+':'+(p.map.ing?ING[p.map.ing].name:p.map.newName)):''} ${nm?dec(nm.price,4)+'€/'+nm.unit:''}`}),
+    protokoll:ui.log},null,1);
+  const hl=document.querySelector('.docpane .hl'); if(hl) hl.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#prev')) return go(-1); if(e.target.closest('#next')) return go(1);
+  if(e.target.closest('#statebtn')){ const s=document.getElementById('state'); s.style.display=s.style.display==='block'?'none':'block'; return; }
+  if(e.target.closest('select,input')) return;
+  const el=e.target.closest('[data-a]'); if(!el) return;
+  e.preventDefault();
+  const a=el.dataset.a, p=el.dataset.p===''||el.dataset.p==null?null:Number(el.dataset.p);
+  if(a==='skip') return act('skip',p,el.dataset.c);
+  if(a==='unskip'){ ui.skip=[]; return render(); }
+  act(a,p);
+});
+document.addEventListener('change',e=>{
+  const el=e.target; if(!el.dataset.f) return;
+  if(el.dataset.f==='doc') return act('doc:'+el.value);
+  if(el.dataset.f==='ing'&&!el.value) return;
+  setField(Number(el.dataset.p),el.dataset.f,el.value);
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if(e.key==='ArrowLeft') return go(-1); if(e.key==='ArrowRight') return go(1);
+  if(variant()!=='B') return;
+  const acts=[...document.querySelectorAll('.B .card.cur .acts button[data-a]')].filter(b=>b.dataset.a!=='skip');
+  if(/^[1-9]$/.test(e.key)&&acts[+e.key-1]) acts[+e.key-1].click();
+  else if(e.key==='s'||e.key==='S') document.querySelector('.B .card.cur [data-a="skip"]')?.click();
+  else if(e.key==='f'||e.key==='F') document.querySelector('.B [data-a="approve"]:not([disabled])')?.click();
+  else if(e.key==='n'||e.key==='N') act('next');
+});
+render();
+</script>
+</body>
+</html>
