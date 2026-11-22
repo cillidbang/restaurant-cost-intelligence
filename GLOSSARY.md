@@ -56,9 +56,45 @@ _Avoid_: Genehmigung, Verbuchung
 
 ### Einkauf und Rezeptur
 
+**Maßeinheit**:
+Eine der Einheiten g, kg, ml, l oder Stück, in denen Mengen gemessen werden.
+_Avoid_: Einheit (wenn eine Verpackung gemeint ist)
+
+**Gebinde**:
+Die Verpackungsform, in der ein Artikel abgerechnet wird (Kiste, Sack, Kasten, Karton, Bund …), beschrieben durch Anzahl × Inhalt × Maßeinheit.
+_Avoid_: Packung, Verpackungseinheit, Einheit
+
+**Grundmenge**:
+Die tatsächlich eingekaufte Menge einer Warenposition in der Basiseinheit der Zutat (Menge × Gebindeanzahl × Gebindeinhalt, ggf. umgerechnet).
+_Avoid_: Gesamtmenge, Basismenge
+
+**Basiseinheit**:
+Die eine Maßeinheit (kg, l oder Stück), in der eine Zutat geführt und bepreist wird.
+_Avoid_: Standardeinheit, Referenzeinheit
+
+**Umrechnungsregel**:
+Zutatenspezifischer Faktor zwischen Gewicht, Volumen und Stück (Dichte oder Stückgewicht).
+_Avoid_: Konvertierung, Faktor
+
+**Normalisierter Preis**:
+Effektiver Einkaufspreis einer Warenposition geteilt durch ihre Grundmenge, also Preis je Basiseinheit.
+_Avoid_: Grundpreis, Einheitspreis
+
+**Kalkulationspreis**:
+Der Preis je Basiseinheit, mit dem Rezeptkosten gerechnet werden: gewichteter Durchschnitt der normalisierten Preise im Betrachtungszeitraum über alle Supplier.
+_Avoid_: aktueller Preis, Durchschnittspreis
+
 **Supplier** (Lieferant):
 Ein Unternehmen, das dem Restaurant Waren liefert und dafür Rechnungen stellt.
 _Avoid_: Deliverer, Vendor, Händler
+
+**Zutat** (NormalizedIngredient):
+Eine einkaufbare Ware, wie sie in Rezepten verwendet wird. Zwei Artikel sind dieselbe Zutat, wenn ein Rezept sie ohne Änderung austauschen würde.
+_Avoid_: Produkt, Artikel, Rohstoff
+
+**Alias** (IngredientAlias):
+Bestätigte Zuordnung einer Artikelbezeichnung eines Suppliers zu einer Zutat, samt Gebindedefinition.
+_Avoid_: Mapping, Synonym
 
 **Grundrezept** (Base Recipe):
 Ein Rezept, das selbst als Zutat in anderen Rezepten verwendet wird und eine definierte Ausbeute hat (z. B. 2 kg Ajvar-Grundsoße).
