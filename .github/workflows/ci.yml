@@ -16,6 +16,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-deu
       - run: mvn -B verify
 
   frontend:

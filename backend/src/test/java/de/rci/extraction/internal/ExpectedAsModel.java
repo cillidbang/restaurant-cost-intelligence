@@ -45,7 +45,11 @@ public class ExpectedAsModel implements LlmClient {
             }
             Path pdf = bySha.get(request.key().substring(0, 64));
             var expected = ExpectedDocument.load(Path.of(pdf.toString().replaceAll("\\.[a-z]+$", ".expected.json")));
-            var layer = TextLayer.read(Files.readAllBytes(pdf));
+            var layer = pdf.toString().endsWith(".pdf") ? TextLayer.read(Files.readAllBytes(pdf))
+                    : new TextLayer.Result(List.of(), List.of());
+            if (request.promptVersion().startsWith("extraction-image")) {
+                layer = new TextLayer.Result(List.of(), List.of());
+            }
             LlmDocument doc = fromExpected(expected, layer.lines());
             return new Response<>((T) doc, JsonMapper.builder().build().writeValueAsString(doc), "expected-as-model");
         } catch (Exception e) {
@@ -59,7 +63,8 @@ public class ExpectedAsModel implements LlmClient {
                 s(i.articleNumber()), i.rawDescription(), i.quantity(), s(i.rawUnit()), s(i.packageCount()),
                 s(i.packageContent()), s(i.packageUnit()), s(i.netUnitPrice()), s(i.netTotalPrice()),
                 s(i.grossUnitPrice()), s(i.grossTotalPrice()), String.valueOf(i.taxRate()), i.kind(), 0, "",
-                lines.stream().filter(l -> matches(l, i)).map(SourceLine::id).toList())).toList();
+                lines.stream().filter(l -> matches(l, i)).map(SourceLine::id).toList(),
+                lines.isEmpty() ? i.rawDescription() : "")).toList();
         boolean injection = e.expectedFindings().stream().anyMatch(f -> f.code().equals("PROMPT_INJECTION_TEXT"));
         return new LlmDocument(e.documentType(), inv.supplier().name(), s(inv.supplier().vatId()),
                 s(inv.supplier().iban()), inv.invoiceNumber(), inv.invoiceDate(), s(inv.deliveryDate()),

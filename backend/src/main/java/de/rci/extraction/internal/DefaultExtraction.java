@@ -24,10 +24,19 @@ class DefaultExtraction implements Extraction {
     private final CiiParser cii = new CiiParser();
     private final LlmClient llm;
     private final TextPdfExtractor textPdf;
+    private final ImageExtractor image;
+    private final Ocr ocr;
 
     DefaultExtraction(LlmClient llm) {
+        this(llm, new Ocr("tesseract"));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    DefaultExtraction(LlmClient llm, Ocr ocr) {
         this.llm = llm;
+        this.ocr = ocr;
         this.textPdf = new TextPdfExtractor(llm);
+        this.image = new ImageExtractor(llm);
     }
 
     @Override
@@ -42,20 +51,62 @@ class DefaultExtraction implements Extraction {
                 if (xml.isPresent()) {
                     Optional<ExtractionResult> r = fromXml(xml.get());
                     if (r.isPresent()) {
-                        return r.get();
+                        return r.get().format() == SourceFormat.XML_HEADER_ONLY ? hybrid(file, content, r.get()) : r.get();
                     }
                 }
-                TextLayer.Result layer = TextLayer.read(content);
-                if (layer.visibleChars() >= 50) {
-                    return llm.available() ? textPdf.extract(file.sha256(), layer)
-                            : unavailable(SourceFormat.TEXT_PDF, "Kein Zugang zum Sprachmodell konfiguriert.");
-                }
-                return unavailable(SourceFormat.SCAN, null);
+                return visible(file, content);
             }
-            return unavailable(SourceFormat.PHOTO, null);
+            if (!llm.available()) {
+                return unavailable(SourceFormat.PHOTO, "Kein Zugang zum Sprachmodell konfiguriert.");
+            }
+            return image.extract(file.sha256(), content, file.mediaType(), SourceFormat.PHOTO,
+                    ocr.lines(content, file.mediaType()));
         } catch (IOException e) {
             throw new ExtractionFailedException("Die Datei ist beschädigt oder verschlüsselt und kann nicht gelesen werden.", e);
         }
+    }
+
+    /** Sichtbarer Inhalt einer PDF: Text-Pfad, bei falschen Summen zusätzlich als Bild; ohne Textschicht Bild-Pfad. */
+    private ExtractionResult visible(StoredFile file, byte[] content) throws IOException {
+        TextLayer.Result layer = TextLayer.read(content);
+        boolean text = layer.visibleChars() >= 50;
+        SourceFormat format = text ? SourceFormat.TEXT_PDF : SourceFormat.SCAN;
+        if (!llm.available()) {
+            return unavailable(format, "Kein Zugang zum Sprachmodell konfiguriert.");
+        }
+        if (!text) {
+            return image.extract(file.sha256(), content, file.mediaType(), SourceFormat.SCAN,
+                    ocr.lines(content, file.mediaType()));
+        }
+        ExtractionResult fromText = textPdf.extract(file.sha256(), layer);
+        if (ImageExtractor.sumsMatch(fromText.document())) {
+            return fromText;
+        }
+        ExtractionResult fromImage = image.extract(file.sha256(), content, file.mediaType(), SourceFormat.TEXT_PDF,
+                layer.lines());
+        return ImageExtractor.sumsMatch(fromImage.document()) ? fromImage : fromText;
+    }
+
+    /** Factur-X MINIMUM/BASIC WL: Kopf und Summen aus XML (gewinnt), Positionen aus dem sichtbaren Beleg. */
+    private ExtractionResult hybrid(StoredFile file, byte[] content, ExtractionResult header) throws IOException {
+        if (!llm.available()) {
+            return header;
+        }
+        ExtractionResult lines = visible(file, content);
+        if (lines.document() == null) {
+            return header;
+        }
+        var h = header.document();
+        var l = lines.document();
+        var merged = new de.rci.extraction.ExtractedDocument(h.documentType(), h.supplierName(), h.supplierVatId(),
+                h.supplierIban() != null ? h.supplierIban() : l.supplierIban(), h.documentNumber(), h.documentDate(),
+                h.deliveryDate() != null ? h.deliveryDate() : l.deliveryDate(),
+                h.dueDate() != null ? h.dueDate() : l.dueDate(),
+                h.paymentTerms() != null ? h.paymentTerms() : l.paymentTerms(), h.currency(), h.totalNet(), h.totalTax(),
+                h.totalGross(), h.taxBreakdown().isEmpty() ? l.taxBreakdown() : h.taxBreakdown(),
+                h.referencedDocumentNumber(), l.lines(), l.multipleDocumentsDetected(), l.suspiciousInstructions());
+        return new ExtractionResult(SourceFormat.XML_HEADER_ONLY, merged, lines.model(), lines.promptVersion(),
+                lines.rawResponse(), header.notices(), lines.sourceLines(), lines.unverifiedPositions());
     }
 
     private Optional<ExtractionResult> fromXml(byte[] xml) {

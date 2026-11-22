@@ -78,4 +78,16 @@ class TextPdfFlowIntegrationTests {
         assertThat(v.findings()).extracting(Finding::code).contains(FindingCode.PROMPT_INJECTION_TEXT);
         assertThat(v.header().totalGross()).isEqualByComparingTo("137.37");
     }
+
+    @Test
+    void receiptPhotoGetsNetFromGrossAndBalances() throws Exception {
+        ReviewView v = process("22-grossmarkt-kassenbon-foto.jpg");
+        assertThat(v.header().documentType()).isEqualTo("RECEIPT");
+        assertThat(v.lines()).allSatisfy(l -> {
+            assertThat(l.netDerived()).isTrue();
+            assertThat(l.netTotalPrice()).isNotNull();
+        });
+        assertThat(v.findings()).extracting(Finding::code).contains(FindingCode.GROSS_ONLY_PRICES)
+                .doesNotContain(FindingCode.SUM_MISMATCH, FindingCode.LINE_TOTAL_MISMATCH);
+    }
 }

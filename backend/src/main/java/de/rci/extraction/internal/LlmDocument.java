@@ -46,6 +46,7 @@ record LlmDocument(
             @JsonPropertyDescription("GOODS, DEPOSIT, DEPOSIT_RETURN, DISCOUNT, FEE oder NON_FOOD") String kind,
             @JsonPropertyDescription("Bei Zeilenrabatt: Positionsnummer der rabattierten Ware, sonst 0") int discountTargetPosition,
             @JsonPropertyDescription("Bei Gutschriften: RETURN (Retoure) oder PRICE_REDUCTION (Preisnachlass)") String creditKind,
-            @JsonPropertyDescription("IDs der Quellzeilen, z. B. p1:L017") List<String> sourceLineIds) {
+            @JsonPropertyDescription("IDs der Quellzeilen, z. B. p1:L017") List<String> sourceLineIds,
+            @JsonPropertyDescription("Bei Scans und Fotos: gedruckte Positionszeile wörtlich, sonst leer") String sourceText) {
     }
 }

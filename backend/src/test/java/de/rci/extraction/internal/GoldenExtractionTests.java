@@ -45,7 +45,7 @@ class GoldenExtractionTests {
     final List<String> misses = java.util.Collections.synchronizedList(new ArrayList<>());
 
     @Test
-    void textPdfExtractionMatchesExpectedAndBaseline() throws Exception {
+    void extractionMatchesExpectedAndBaseline() throws Exception {
         String mode = System.getProperty("rci.llm.mode", "replay");
         org.junit.jupiter.api.Assumptions.assumeTrue("record".equals(mode) || Files.isDirectory(RECORDINGS),
                 "Noch keine LLM-Aufzeichnungen – einmal `ANTHROPIC_API_KEY=… mvn verify -Pgolden-live "
@@ -64,14 +64,15 @@ class GoldenExtractionTests {
             List<Future<?>> jobs = new ArrayList<>();
             for (Path f : files) {
                 ExpectedDocument e = ExpectedDocument.load(f);
-                if (!"TEXT_PDF".equals(e.format()) || e.file().startsWith("16-")) {
-                    continue; // 16 ist byte-identisch zu 03 und wird beim Upload abgewiesen
+                if (e.file().startsWith("16-") || e.file().startsWith("08-")) {
+                    continue; // 16 ist byte-identisch zu 03; 08 läuft ohne Modell (XmlExtractionTests)
                 }
+                String mediaType = e.file().endsWith(".jpg") ? "image/jpeg" : "application/pdf";
                 jobs.add(pool.submit(() -> {
                     byte[] content = Files.readAllBytes(CORPUS.resolve(e.file()));
                     ExtractionResult r = extraction.extract(new StoredFile(FileStore.sha256(content), e.file(),
-                            "application/pdf", content.length, Instant.now()), content);
-                    compare("TEXT_PDF", e, r);
+                            mediaType, content.length, Instant.now()), content);
+                    compare(e.format(), e, r);
                     return null;
                 }));
             }

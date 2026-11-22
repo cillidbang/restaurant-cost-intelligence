@@ -64,6 +64,9 @@ final class TextPdfExtractor {
             List<String> ids = l.sourceLineIds() == null ? List.of()
                     : l.sourceLineIds().stream().map(String::strip).filter(byId::containsKey).distinct().toList();
             String sourceText = ids.stream().map(id -> byId.get(id).text()).collect(Collectors.joining(" | "));
+            if (sourceText.isEmpty() && l.sourceText() != null && !l.sourceText().isBlank()) {
+                sourceText = l.sourceText().strip();
+            }
             Integer page = ids.isEmpty() ? null : byId.get(ids.getFirst()).page();
             lines.add(new ExtractedLine(l.position() > 0 ? l.position() : fallback, blank(l.articleNumber()),
                     blank(l.description()), num(l.quantity()), blank(l.unit()), num(l.packageCount()),
@@ -78,7 +81,7 @@ final class TextPdfExtractor {
             d.suspiciousInstructions().stream().filter(s -> s != null && !s.isBlank()).forEach(suspicious::add);
         }
         for (SourceLine l : layer.lines()) {
-            if (INJECTION.matcher(l.text()).find()) {
+            if (looksLikeInstruction(l.text())) {
                 suspicious.add(l.text());
             }
         }
@@ -90,6 +93,10 @@ final class TextPdfExtractor {
                         .map(t -> new ExtractedTax(num(t.rate()), num(t.net()), num(t.tax())))
                         .filter(t -> t.rate() != null && t.net() != null && t.tax() != null).toList(),
                 blank(d.referencedDocumentNumber()), lines, d.multipleDocumentsDetected(), List.copyOf(suspicious));
+    }
+
+    static boolean looksLikeInstruction(String text) {
+        return INJECTION.matcher(text).find();
     }
 
     /**
