@@ -66,6 +66,23 @@ class DefaultExtraction implements Extraction {
         }
     }
 
+    @Override
+    public byte[] pageImage(StoredFile file, byte[] content, int page) {
+        if (!"application/pdf".equals(file.mediaType())) {
+            return content;
+        }
+        try (var doc = org.apache.pdfbox.Loader.loadPDF(content)) {
+            int index = Math.clamp(page - 1, 0, doc.getNumberOfPages() - 1);
+            var img = new org.apache.pdfbox.rendering.PDFRenderer(doc).renderImageWithDPI(index, 110f,
+                    org.apache.pdfbox.rendering.ImageType.RGB);
+            var out = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(img, "png", out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new ExtractionFailedException("Seite konnte nicht dargestellt werden.", e);
+        }
+    }
+
     /** Sichtbarer Inhalt einer PDF: Text-Pfad, bei falschen Summen zusätzlich als Bild; ohne Textschicht Bild-Pfad. */
     private ExtractionResult visible(StoredFile file, byte[] content) throws IOException {
         TextLayer.Result layer = TextLayer.read(content);

@@ -21,6 +21,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -51,6 +52,9 @@ class TextPdfFlowIntegrationTests {
 
     @Autowired
     Review review;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     ReviewView process(String name) throws Exception {
         long id = documents.upload(List.of(new Documents.Upload(name, Files.readAllBytes(CORPUS.resolve(name)))))
@@ -89,5 +93,29 @@ class TextPdfFlowIntegrationTests {
         });
         assertThat(v.findings()).extracting(Finding::code).contains(FindingCode.GROSS_ONLY_PRICES)
                 .doesNotContain(FindingCode.SUM_MISMATCH, FindingCode.LINE_TOTAL_MISMATCH);
+    }
+
+    @Test
+    void acceptProposalsConfirmsAssignmentsAndInboxIsSortedBySeverity() throws Exception {
+        ReviewView v = process("13-adria-feinkost-fracht.pdf");
+        long ingredient = jdbc.queryForObject("insert into ingredient (name, base_unit) values ('Ajvar Vorschlagtest', 'KG') returning id", Long.class);
+        long line = v.lines().stream().filter(l -> l.kind().equals("GOODS")).findFirst().orElseThrow().id();
+        jdbc.update("update line_item set ingredient_id = ?, assignment_source = 'LLM_PROPOSAL' where id = ?", ingredient, line);
+        assertThat(review.view(v.document().id()).findings()).extracting(Finding::code).contains(FindingCode.LLM_PROPOSAL);
+
+        ReviewView after = review.acceptProposals(v.document().id());
+        assertThat(after.findings()).extracting(Finding::code).doesNotContain(FindingCode.LLM_PROPOSAL);
+        assertThat(after.lines().stream().filter(l -> l.id() == line).findFirst().orElseThrow().assignmentSource())
+                .isEqualTo("USER");
+
+        var inbox = review.inbox();
+        assertThat(inbox).isNotEmpty();
+        for (int i = 1; i < inbox.size(); i++) {
+            var a = inbox.get(i - 1);
+            var b = inbox.get(i);
+            if (a.document().status() == DocumentStatus.IN_REVIEW && b.document().status() == DocumentStatus.IN_REVIEW) {
+                assertThat(a.blocking() > 0 || b.blocking() == 0).as("blockierte zuerst").isTrue();
+            }
+        }
     }
 }

@@ -178,7 +178,7 @@ class ReviewService implements Review {
                     l.assignmentSource, l.newIngredientName, l.newIngredientBaseUnit, l.discountTargetId,
                     l.discountTargetConfirmed, l.creditKind, l.originLineItemId, l.sourcePage, l.sourceText,
                     m.baseQuantity(), m.baseUnit(), m.effective(), m.normalized(),
-                    l.ingredientId == null ? null : calcPrices.get(l.ingredientId), severity);
+                    l.ingredientId == null ? null : calcPrices.get(l.ingredientId), severity, l.sourceBox);
         }).toList();
         int blocking = (int) findings.stream().filter(Finding::blocking).count();
         int warnings = (int) findings.stream().filter(f -> f.severity() == Severity.WARNING).count();
@@ -454,6 +454,58 @@ class ReviewService implements Review {
             return reject(documentId);
         }
         return refreshed(d);
+    }
+
+    @Override
+    public ReviewView acceptProposals(long documentId) {
+        Draft d = draft(documentId);
+        int changed = 0;
+        for (LineItem l : d.rev.lines) {
+            if ("GOODS".equals(l.kind) && l.ingredientId != null && "LLM_PROPOSAL".equals(l.assignmentSource)) {
+                l.assignmentSource = "USER";
+                changed++;
+            }
+            if ("DISCOUNT".equals(l.kind) && l.discountTargetId != null && !l.discountTargetConfirmed) {
+                l.discountTargetConfirmed = true;
+                changed++;
+            }
+        }
+        if (changed > 0) {
+            auditLog.record("PROPOSALS_ACCEPTED", "PurchaseDocument", documentId, null, Map.of("count", changed),
+                    Actor.USER);
+        }
+        return refreshed(d);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<de.rci.documents.review.InboxItem> inbox() {
+        List<de.rci.documents.review.InboxItem> items = new ArrayList<>();
+        for (PurchaseDocument doc : documents.findAll()) {
+            if (doc.status == DocumentStatus.APPROVED || doc.status == DocumentStatus.REJECTED) {
+                continue;
+            }
+            var draft = revisions.findByDocumentIdAndState(doc.id, DocumentRevision.State.DRAFT);
+            if (doc.status == DocumentStatus.IN_REVIEW && draft.isPresent()) {
+                var counts = assemble(doc, draft.get()).view.counts();
+                items.add(new de.rci.documents.review.InboxItem(documentQueries.get(doc.id), counts.blocking(),
+                        counts.unseenWarnings()));
+            } else {
+                items.add(new de.rci.documents.review.InboxItem(documentQueries.get(doc.id), 0, 0));
+            }
+        }
+        items.sort(java.util.Comparator.comparingInt((de.rci.documents.review.InboxItem i) -> rank(i))
+                .thenComparing(i -> i.document().uploadedAt()));
+        return items;
+    }
+
+    /** 0 blockiert, 1 Warnungen, 2 freigabebereit, 3 Fehler, 4 in Verarbeitung. */
+    private static int rank(de.rci.documents.review.InboxItem i) {
+        return switch (i.document().status()) {
+            case IN_REVIEW -> i.blocking() > 0 ? 0 : i.unseenWarnings() > 0 ? 1 : 2;
+            case FAILED -> 3;
+            default -> 4;
+        };
     }
 
     // ------------------------------------------------------------------ Freigabe

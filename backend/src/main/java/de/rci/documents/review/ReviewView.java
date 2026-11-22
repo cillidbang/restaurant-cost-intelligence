@@ -32,7 +32,10 @@ public record ReviewView(DocumentSummary document, Long revisionId, Integer revi
     public record Tax(BigDecimal rate, BigDecimal net, BigDecimal tax) {
     }
 
-    /** Position mit berechneten Größen: Grundmenge in der Basiseinheit, effektiver Betrag, € je Basiseinheit. */
+    /**
+     * Position mit berechneten Größen: Grundmenge in der Basiseinheit, effektiver Betrag, € je Basiseinheit.
+     * {@code sourceBox}: „Seite;x0;y0;x1;y1;Seitenbreite;Seitenhöhe“ der Quellzeilen (null, wenn unbekannt).
+     */
     @Schema(name = "ReviewLine")
     public record Line(long id, int position, String articleNumber, String description, BigDecimal quantity,
             String unit, BigDecimal packageCount, BigDecimal packageContent, String packageUnit,
@@ -41,7 +44,7 @@ public record ReviewView(DocumentSummary document, Long revisionId, Integer revi
             String assignmentSource, String newIngredientName, String newIngredientBaseUnit, Long discountTargetId,
             boolean discountTargetConfirmed, String creditKind, Long originLineItemId, Integer sourcePage,
             String sourceText, BigDecimal baseQuantity, String baseUnit, BigDecimal effectiveAmount,
-            BigDecimal normalizedPrice, BigDecimal calculationPrice, String severity) {
+            BigDecimal normalizedPrice, BigDecimal calculationPrice, String severity, String sourceBox) {
     }
 
     @Schema(name = "ReviewCounts")

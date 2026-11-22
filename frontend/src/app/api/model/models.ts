@@ -12,6 +12,7 @@ export * from './documentSummary';
 export * from './duplicateDecisionInput';
 export * from './finding';
 export * from './headerInput';
+export * from './inboxItem';
 export * from './ingredientInput';
 export * from './ingredientPrices';
 export * from './ingredientView';

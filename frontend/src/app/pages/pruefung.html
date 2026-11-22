@@ -1,8 +1,10 @@
 @if (view(); as v) {
-  <div class="review">
-    <section class="original">
-      <app-original-viewer [documentId]="v.document.id" [mediaType]="v.document.mediaType" />
-    </section>
+  <div class="review" [class.cards]="mode() === 'cards'" [class.with-original]="mode() === 'table' || showOriginal()">
+    @if (mode() === 'table' || showOriginal()) {
+      <section class="original">
+        <app-original-viewer [documentId]="v.document.id" [mediaType]="v.document.mediaType" />
+      </section>
+    }
 
     <section class="work">
       <div class="title">
@@ -10,6 +12,12 @@
         <h1>{{ v.header?.supplierName || v.document.originalName }}</h1>
         <span class="muted">{{ v.document.originalName }} · {{ v.extraction?.sourceFormat }}
           @if (v.revisionNumber && v.revisionNumber > 1) { · Revision {{ v.revisionNumber }} }</span>
+        <div class="modes">
+          <button class="small" [class.on]="mode() === 'cards'" (click)="setMode('cards')">Befund für Befund</button>
+          <button class="small" [class.on]="mode() === 'table'" (click)="setMode('table')">Alle Positionen</button>
+          @if (mode() === 'cards') { <button class="small" (click)="showOriginal.set(!showOriginal())">Original <kbd>O</kbd></button> }
+          @if (v.editable && v.counts.unseenWarnings > 0) { <button class="small" (click)="acceptProposals()" [disabled]="busy()">Alle Vorschläge übernehmen</button> }
+        </div>
       </div>
 
       @if (v.document.status === 'UPLOADED' || v.document.status === 'PROCESSING') {
@@ -25,7 +33,109 @@
 
       @if (error()) { <div class="error">{{ error() }}</div> }
 
-      @if (v.header) {
+      @if (v.header && mode() === 'cards') {
+        <div class="progress"><div [style.width.%]="progress().total ? (progress().done / progress().total) * 100 : 100"></div></div>
+        <p class="muted step">{{ progress().done }} von {{ progress().total }} Punkten erledigt · {{ v.counts.blocking }} blockierend · {{ v.counts.unseenWarnings }} Warnungen</p>
+
+        @if (current(); as f) {
+          <div class="card bigcard {{ f.severity }}">
+            <span class="sev {{ f.severity }}">{{ f.severity === 'BLOCKING' ? 'blockiert die Freigabe' : 'Warnung' }}</span>
+            @if (currentLine(); as l) { <span class="muted"> Pos. {{ l.position }} · {{ l.description }}</span> }
+            <h2>{{ f.message }}</h2>
+            @if (currentLine(); as l) {
+              <app-snippet [documentId]="v.document.id" [box]="l.sourceBox" />
+              <div class="facts">
+                <div><b>Menge</b>{{ l.quantity | number: '1.0-3' }} {{ l.unit }}@if (l.packageContent) { à {{ l.packageCount && l.packageCount !== 1 ? (l.packageCount | number: '1.0-3') + '×' : '' }}{{ l.packageContent | number: '1.0-3' }} {{ l.packageUnit }} }</div>
+                <div><b>Grundmenge</b>@if (l.baseQuantity != null) { {{ l.baseQuantity | number: '1.0-3' }} {{ unitLabel[l.baseUnit!] }} } @else { – }</div>
+                <div><b>Betrag</b>{{ (l.netTotalPrice ?? l.grossTotalPrice) | number: '1.2-2' }} €@if (l.effectiveAmount != null && l.effectiveAmount !== l.netTotalPrice) { <span class="muted"> effektiv {{ l.effectiveAmount | number: '1.2-2' }}</span> }</div>
+                <div><b>€ je Basiseinheit</b>@if (l.normalizedPrice != null) { {{ l.normalizedPrice | number: '1.2-4' }} } @else { – }
+                  @if (l.calculationPrice != null) { <span class="muted"> Kalk. {{ l.calculationPrice | number: '1.2-4' }}</span> }</div>
+              </div>
+              @if (l.kind === 'GOODS' && (f.code === 'NO_INGREDIENT' || f.code === 'LLM_PROPOSAL' || f.code === 'CONVERSION_MISSING' || f.code === 'PACKAGE_CONTENT_MISSING')) {
+                <div class="inline-edit">
+                  <label>Zutat
+                    <select (change)="changeIngredient(l, $any($event.target).value)" [disabled]="!v.editable">
+                      <option value="" [selected]="!l.ingredientId">{{ l.newIngredientName ? 'neu: ' + l.newIngredientName + '?' : '– Zutat –' }}</option>
+                      @for (i of ingredients(); track i.id) { <option [value]="i.id" [selected]="i.id === l.ingredientId">{{ i.name }} ({{ unitLabel[i.baseUnit] }})</option> }
+                      <option value="__new__">+ neue Zutat …</option>
+                    </select>
+                  </label>
+                  @if (f.code === 'PACKAGE_CONTENT_MISSING') {
+                    <label>Gebinde
+                      <input class="num c" [value]="edit(l.packageCount)" (change)="changeField(l, 'packageCount', $any($event.target).value)" placeholder="1" /> ×
+                      <input class="num c" [value]="edit(l.packageContent)" (change)="changeField(l, 'packageContent', $any($event.target).value)" />
+                      <select (change)="changeField(l, 'packageUnit', $any($event.target).value)">
+                        <option value=""></option>
+                        @for (u of packageUnits; track u) { <option [value]="u" [selected]="u === l.packageUnit">{{ u }}</option> }
+                      </select>
+                    </label>
+                  }
+                  @if (f.code === 'CONVERSION_MISSING') { <a [routerLink]="['/zutaten']">Umrechnungsregel bei der Zutat eintragen</a> }
+                  @if (l.kind === 'GOODS') { <button class="small" (click)="changeField(l, 'kind', 'NON_FOOD')">ist keine Ware</button> }
+                </div>
+                @if (newIngredient()?.lineId === l.id) {
+                  <form class="inline" (ngSubmit)="createIngredient()">
+                    Neue Zutat: <input name="n" [(ngModel)]="newIngredient()!.name" required />
+                    <select name="b" [(ngModel)]="newIngredient()!.baseUnit"><option value="KG">kg</option><option value="L">l</option><option value="PIECE">Stück</option></select>
+                    <button class="primary small" type="submit">Anlegen und zuordnen</button>
+                    <button class="small" type="button" (click)="newIngredient.set(null)">Abbrechen</button>
+                    <span class="muted">Vorhandene ähnliche: {{ similar(newIngredient()!.name) }}</span>
+                  </form>
+                }
+              }
+            } @else if (f.code === 'HEADER_MISSING' || f.code === 'SUM_MISMATCH' || f.code === 'TAX_MISMATCH' || f.code === 'GROSS_MISMATCH') {
+              <p class="muted">Kopfdaten und Summen unten unter „Kopfdaten“ ergänzen oder korrigieren.</p>
+            }
+            @if (f.code === 'NEW_SUPPLIER' || f.code === 'HEADER_MISSING') {
+              @if (!v.supplier) {
+                <div class="supplier-pick">
+                  <span class="muted">Supplier vorhanden?</span>
+                  <select [(ngModel)]="chosenSupplier"><option [ngValue]="null">–</option>
+                    @for (s of suppliers(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+                  </select>
+                  <button class="small" (click)="chooseSupplier()" [disabled]="!chosenSupplier">Zuordnen</button>
+                </div>
+              }
+            }
+            @if (v.editable) {
+              <div class="acts">
+                @for (a of actions(f); track a.label; let i = $index) {
+                  <button [class.primary]="a.primary" (click)="act(f, a)" [disabled]="busy()">{{ a.label }} <kbd>{{ i + 1 }}</kbd></button>
+                }
+                <button (click)="skip()">Später <kbd>S</kbd></button>
+              </div>
+            }
+          </div>
+        } @else if (v.editable) {
+          <div class="card bigcard ready">
+            <h2>Freigabebereit</h2>
+            <p class="muted">Alle Punkte erledigt. Bei Freigabe entstehen Preise für {{ goodsCount() }} Warenpositionen.</p>
+            <div class="acts">
+              <button class="primary" (click)="approve()" [disabled]="busy()">Freigeben <kbd>F</kbd></button>
+              <button class="danger" (click)="reject()">Ablehnen</button>
+              <button (click)="reprocess()">Erneut verarbeiten</button>
+            </div>
+          </div>
+        }
+
+        @for (f of docFindings(); track $index) {
+          @if (f.severity === 'INFO') { <p class="info"><span class="sev INFO">Info</span> {{ f.message }}</p> }
+        }
+
+        <details class="card rest">
+          <summary>{{ greenLines().length }} von {{ v.lines.length }} Positionen ohne Befund (werden so übernommen)</summary>
+          <table class="data">
+            @for (l of greenLines(); track l.id) {
+              <tr><td>{{ l.position }}</td><td>{{ l.description }}</td><td>{{ kindLabel[l.kind] }}</td><td>{{ l.ingredientName }}</td>
+                <td class="num">{{ (l.netTotalPrice ?? l.grossTotalPrice) | number: '1.2-2' }} €</td>
+                <td class="num muted">@if (l.normalizedPrice != null) { {{ l.normalizedPrice | number: '1.2-4' }} €/{{ unitLabel[l.baseUnit!] }} }</td></tr>
+            }
+          </table>
+        </details>
+        <p class="muted keys">Tastatur: <kbd>1</kbd>–<kbd>4</kbd> Aktion · <kbd>S</kbd> später · <kbd>O</kbd> Original · <kbd>F</kbd> freigeben · <kbd>N</kbd> nächster Beleg</p>
+      }
+
+      @if (v.header && mode() === 'table') {
         <div class="card">
           <div class="counts">
             <span class="sev BLOCKING">{{ v.counts.blocking }} blockierend</span>
@@ -55,6 +165,8 @@
           }
         </div>
 
+      }
+      @if (v.header) {
         <details class="card" [open]="v.editable && (v.counts.blocking > 0 && !v.lines.length || !v.header.documentNumber)">
           <summary>Kopfdaten: {{ v.supplier?.name || v.header.supplierName || 'Supplier?' }} · Nr. {{ v.header.documentNumber || '?' }} · {{ v.header.documentDate || '?' }} · brutto {{ fmt(v.header.totalGross) }} €</summary>
           <fieldset class="header" [disabled]="!v.editable">
@@ -79,7 +191,8 @@
           </fieldset>
           @if (v.editable) { <button (click)="saveHeader()" [disabled]="busy()">Kopfdaten speichern</button> }
         </details>
-
+      }
+      @if (v.header && mode() === 'table') {
         <div class="lines">
           <table class="data">
             <thead>

@@ -81,6 +81,11 @@ class ReviewController {
         return review.decideDuplicate(id, input);
     }
 
+    @PostMapping("/draft/accept-proposals")
+    ReviewView acceptProposals(@PathVariable long id) {
+        return review.acceptProposals(id);
+    }
+
     @PostMapping("/approve")
     ReviewView approveDocument(@PathVariable long id, @RequestBody(required = false) ApproveInput input) {
         return review.approve(id, input);
