@@ -24,9 +24,22 @@ import org.springframework.web.bind.annotation.RestController;
 class IngredientController {
 
     private final Ingredients ingredients;
+    private final de.rci.ingredients.Aliases aliases;
 
-    IngredientController(Ingredients ingredients) {
+    IngredientController(Ingredients ingredients, de.rci.ingredients.Aliases aliases) {
         this.ingredients = ingredients;
+        this.aliases = aliases;
+    }
+
+    @GetMapping("/{id}/aliases")
+    List<de.rci.ingredients.AliasView> listAliases(@PathVariable long id) {
+        return aliases.forIngredient(id);
+    }
+
+    @DeleteMapping("/aliases/{aliasId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteAlias(@PathVariable long aliasId) {
+        aliases.delete(aliasId);
     }
 
     @GetMapping

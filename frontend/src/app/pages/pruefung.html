@@ -133,6 +133,17 @@
                   </td>
                   <td class="num">
                     @if (l.normalizedPrice != null) { {{ l.normalizedPrice | number: '1.2-4' }} €/{{ unitLabel[l.baseUnit!] }} }
+                    @if (l.calculationPrice != null) { <span class="muted calc">Kalk. {{ l.calculationPrice | number: '1.2-4' }}</span> }
+                    @if (v.header?.documentType === 'CREDIT_NOTE' && l.kind === 'GOODS') {
+                      <select class="credit" (change)="changeField(l, 'creditKind', $any($event.target).value)" [disabled]="!v.editable">
+                        <option value="RETURN" [selected]="l.creditKind !== 'PRICE_REDUCTION'">Retoure</option>
+                        <option value="PRICE_REDUCTION" [selected]="l.creditKind === 'PRICE_REDUCTION'">Preisnachlass</option>
+                      </select>
+                      <select class="credit" (change)="changeField(l, 'originLineItemId', $any($event.target).value)" [disabled]="!v.editable" title="Ursprungsposition">
+                        <option value="" [selected]="!l.originLineItemId">– Ursprungsposition –</option>
+                        @for (o of v.originLines; track o.id) { <option [value]="o.id" [selected]="o.id === l.originLineItemId">Pos. {{ o.position }} {{ o.description }}</option> }
+                      </select>
+                    }
                   </td>
                   <td>@if (v.editable) { <button class="small danger" title="Position löschen" (click)="deleteLine(l)">✕</button> }</td>
                 </tr>

@@ -5,7 +5,7 @@
     "version" : "v0"
   },
   "servers" : [ {
-    "url" : "http://127.0.0.1:38089",
+    "url" : "http://127.0.0.1:35749",
     "description" : "Generated server url"
   } ],
   "paths" : {
@@ -808,6 +808,112 @@
         }
       }
     },
+    "/api/prices/ingredients/{ingredientId}" : {
+      "get" : {
+        "tags" : [ "prices" ],
+        "operationId" : "getIngredientPrices",
+        "parameters" : [ {
+          "name" : "ingredientId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IngredientPrices"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/prices/calculation" : {
+      "get" : {
+        "tags" : [ "prices" ],
+        "operationId" : "listCalculationPrices",
+        "parameters" : [ {
+          "name" : "ingredientIds",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        }, {
+          "name" : "date",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CalculationPrice"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ingredients/{id}/aliases" : {
+      "get" : {
+        "tags" : [ "ingredients" ],
+        "operationId" : "listAliases",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AliasView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/{id}" : {
       "get" : {
         "tags" : [ "documents" ],
@@ -938,6 +1044,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/ingredients/aliases/{aliasId}" : {
+      "delete" : {
+        "tags" : [ "ingredients" ],
+        "operationId" : "deleteAlias",
+        "parameters" : [ {
+          "name" : "aliasId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -1407,6 +1533,23 @@
         },
         "required" : [ "articleNumber", "assignmentSource", "baseQuantity", "baseUnit", "calculationPrice", "creditKind", "description", "discountTargetConfirmed", "discountTargetId", "effectiveAmount", "grossTotalPrice", "grossUnitPrice", "id", "ingredientId", "ingredientName", "kind", "netDerived", "netTotalPrice", "netUnitPrice", "newIngredientBaseUnit", "newIngredientName", "normalizedPrice", "originLineItemId", "packageContent", "packageCount", "packageUnit", "position", "quantity", "severity", "sourcePage", "sourceText", "taxRate", "unit" ]
       },
+      "ReviewOriginLine" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "position" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "id", "position" ]
+      },
       "ReviewSupplier" : {
         "type" : "object",
         "properties" : {
@@ -1500,9 +1643,19 @@
           },
           "duplicateDecision" : {
             "type" : "string"
+          },
+          "originDocumentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "originLines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewOriginLine"
+            }
           }
         },
-        "required" : [ "counts", "document", "duplicateDecision", "duplicateOfDocumentId", "editable", "edited", "extraction", "findings", "header", "lines", "revisionId", "revisionNumber", "supplier", "taxBreakdown" ]
+        "required" : [ "counts", "document", "duplicateDecision", "duplicateOfDocumentId", "editable", "edited", "extraction", "findings", "header", "lines", "originDocumentId", "originLines", "revisionId", "revisionNumber", "supplier", "taxBreakdown" ]
       },
       "HeaderInput" : {
         "type" : "object",
@@ -1634,6 +1787,157 @@
             "type" : "boolean"
           }
         }
+      },
+      "CalculationPrice" : {
+        "type" : "object",
+        "properties" : {
+          "ingredientId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "lastPriceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lastPrice" : {
+            "type" : "number"
+          },
+          "previousWindowPrice" : {
+            "type" : "number"
+          },
+          "changePercent" : {
+            "type" : "number"
+          },
+          "windowDays" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "changePercent", "ingredientId", "lastPrice", "lastPriceDate", "previousWindowPrice", "price", "stale", "windowDays" ]
+      },
+      "IngredientPrices" : {
+        "type" : "object",
+        "properties" : {
+          "calculation" : {
+            "$ref" : "#/components/schemas/CalculationPrice"
+          },
+          "bySupplier" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupplierPrice"
+            }
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PricePoint"
+            }
+          }
+        },
+        "required" : [ "bySupplier", "calculation", "history" ]
+      },
+      "PricePoint" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "priceDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "documentId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "baseQuantity" : {
+            "type" : "number"
+          },
+          "effectiveAmount" : {
+            "type" : "number"
+          },
+          "normalizedPrice" : {
+            "type" : "number"
+          },
+          "superseded" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "baseQuantity", "documentId", "effectiveAmount", "id", "normalizedPrice", "priceDate", "superseded", "supplierId" ]
+      },
+      "SupplierPrice" : {
+        "type" : "object",
+        "properties" : {
+          "supplierId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lastPrice" : {
+            "type" : "number"
+          },
+          "lastDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "windowAverage" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "lastDate", "lastPrice", "supplierId", "windowAverage" ]
+      },
+      "AliasView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "supplierId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "articleNumber" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "ingredientId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "packageDefinition" : {
+            "$ref" : "#/components/schemas/PackageDefinition"
+          }
+        },
+        "required" : [ "articleNumber", "description", "id", "ingredientId", "packageDefinition", "supplierId" ]
+      },
+      "PackageDefinition" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "number"
+          },
+          "content" : {
+            "type" : "number"
+          },
+          "unit" : {
+            "type" : "string",
+            "enum" : [ "G", "KG", "ML", "L", "PIECE" ]
+          }
+        },
+        "required" : [ "content", "count", "unit" ]
       },
       "AuditEntry" : {
         "type" : "object",

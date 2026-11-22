@@ -134,4 +134,58 @@ class ReviewFlowIntegrationTests {
         v = review.createIngredient(id, new NewIngredientInput(line, new IngredientInput("Tomate", BaseUnit.KG, null, null)));
         assertThat(open(v)).contains(FindingCode.PACKAGE_CONTENT_MISSING);
     }
+
+    static BigDecimal d(String v) {
+        return new BigDecimal(v);
+    }
+
+    static LineInput goods(String article, String text, String qty, String unit, String content, String pkgUnit,
+            String price, String total, String rate) {
+        return new LineInput(article, text, d(qty), unit, content == null ? null : BigDecimal.ONE,
+                content == null ? null : d(content), pkgUnit, d(price), d(total), null, null, d(rate), "GOODS", null,
+                null, null, null, null);
+    }
+
+    @Test
+    void creditNoteReturnIsLinkedToOriginAndReducesQuantityAtOriginPrice() throws Exception {
+        long invoice = upload("01-grossmarkt-text-gemischt.pdf");
+        review.updateHeader(invoice, new HeaderInput("INVOICE", "Gastro Großmarkt Süd GmbH & Co. KG", "DE811234561", null,
+                "RE 2026-104512", LocalDate.of(2026, 10, 2), null, null, null, d("52.20"), d("3.65"), d("55.85"), null,
+                List.of(new ReviewView.Tax(d("7"), d("52.20"), d("3.65")))));
+        ReviewView v = review.chooseSupplier(invoice, new SupplierChoiceInput(null, true));
+        v = review.addLine(invoice, goods("100877", "TOMATEN ROMA 6KG KI", "3", "KI", "6", "kg", "17.40", "52.20", "7"));
+        v = review.createIngredient(invoice, new NewIngredientInput(v.lines().getFirst().id(),
+                new IngredientInput("Tomate Gutschrifttest", BaseUnit.KG, null, null)));
+        assertThat(v.lines().getFirst().normalizedPrice()).isEqualByComparingTo("2.9");
+        review.approve(invoice, new ApproveInput(false));
+
+        long credit = upload("11-grossmarkt-gutschrift.pdf");
+        v = review.updateHeader(credit, new HeaderInput("CREDIT_NOTE", "Gastro Großmarkt Süd GmbH & Co. KG", "DE811234561",
+                null, "GS-2026-002231", LocalDate.of(2026, 10, 7), null, null, null, d("17.40"), d("1.22"), d("18.62"),
+                "RE 2026-104512", List.of(new ReviewView.Tax(d("7"), d("17.40"), d("1.22")))));
+        v = review.chooseSupplier(credit, new SupplierChoiceInput(v.supplier() == null ? null : v.supplier().id(), false));
+        v = review.addLine(credit, goods("100877", "TOMATEN ROMA 6KG KI - RETOURE VERDORBEN", "1", "KI", null, null,
+                "17.40", "17.40", "7"));
+
+        var line = v.lines().getFirst();
+        assertThat(v.originDocumentId()).isEqualTo(invoice);
+        assertThat(line.originLineItemId()).isNotNull();
+        assertThat(line.ingredientName()).isEqualTo("Tomate Gutschrifttest");
+        assertThat(line.creditKind()).isEqualTo("RETURN");
+        assertThat(open(v)).isEmpty();
+
+        review.approve(credit, new ApproveInput(false));
+        var record = jdbc.queryForMap("select base_quantity, effective_amount, price_date from purchase_price where document_id = ?", credit);
+        assertThat((BigDecimal) record.get("base_quantity")).isEqualByComparingTo("-6");
+        assertThat((BigDecimal) record.get("effective_amount")).isEqualByComparingTo("-17.40");
+        assertThat(record.get("price_date").toString()).isEqualTo("2026-10-02");
+    }
+
+    @Test
+    void creditNoteWithoutApprovedOriginIsBlocked() throws Exception {
+        long credit = upload("21-frischdienst-vergleichbarkeit.pdf");
+        ReviewView v = review.updateHeader(credit, new HeaderInput("CREDIT_NOTE", "Unbekannt GmbH", null, null, "GS-1",
+                LocalDate.of(2026, 10, 7), null, null, null, null, null, null, "RE-GIBTS-NICHT", List.of()));
+        assertThat(v.findings()).extracting(Finding::code).contains(FindingCode.ORIGIN_MISSING);
+    }
 }

@@ -34,3 +34,5 @@ form.inline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .banner { padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; }
 .banner.ok { background: var(--green-bg); color: var(--green); }
 .banner.no { background: var(--red-bg); color: var(--red); }
+.calc { display: block; font-size: 11px; }
+select.credit { display: block; margin-top: 2px; font-size: 12px; max-width: 170px; }
