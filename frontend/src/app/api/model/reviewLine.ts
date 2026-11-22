@@ -43,5 +43,6 @@ export interface ReviewLine {
     normalizedPrice: number;
     calculationPrice: number;
     severity: string;
+    sourceBox: string;
 }
 

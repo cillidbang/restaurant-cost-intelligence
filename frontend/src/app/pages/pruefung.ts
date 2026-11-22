@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -15,6 +15,7 @@ import { HeaderInput } from '../api/model/headerInput';
 import { IngredientView } from '../api/model/ingredientView';
 import { SupplierView } from '../api/model/supplierView';
 import { OriginalViewer } from '../documents/original-viewer';
+import { Snippet } from '../review/snippet';
 import { errorMessage } from '../shared/errors';
 import { parseDecimal, BASE_UNIT_LABEL } from '../shared/units';
 import { FindingAction, KIND_LABEL, SEVERITY_LABEL, actionsFor, edit, fmt, isOpen, round2 } from '../review/review-actions';
@@ -28,7 +29,7 @@ interface NewIngredientForm {
 /** Prüfansicht „Alle Positionen“ (FR-UI-5): Original links, Kopf, Befunde und editierbare Positionen rechts. */
 @Component({
   selector: 'app-pruefung',
-  imports: [FormsModule, RouterLink, DecimalPipe, OriginalViewer],
+  imports: [FormsModule, RouterLink, DecimalPipe, OriginalViewer, Snippet],
   templateUrl: './pruefung.html',
   styleUrl: './pruefung.css',
 })
@@ -60,6 +61,34 @@ export class Pruefung {
   protected readonly isOpen = isOpen;
 
   protected readonly docFindings = computed(() => (this.view()?.findings ?? []).filter((f) => f.lineId == null));
+
+  /** Ansicht: „Befund für Befund“ (Standard, FR-UI-3) oder „Alle Positionen“ (FR-UI-5); je Browser gemerkt. */
+  protected readonly mode = signal<'cards' | 'table'>(readMode());
+  protected readonly showOriginal = signal(false);
+  private readonly skipped = signal<string[]>([]);
+  private readonly openAtStart = signal<{ id: number; count: number } | null>(null);
+
+  /** Offene Befunde in Bearbeitungsreihenfolge: Dublette, blockierend, Warnung; zurückgestellte ans Ende. */
+  protected readonly queue = computed(() => {
+    const open = (this.view()?.findings ?? []).filter(isOpen);
+    const rank = (f: Finding) => (f.code === 'DUPLICATE_INVOICE_NUMBER' ? 0 : f.severity === 'BLOCKING' ? 1 : 2);
+    const sorted = [...open].sort((a, b) => rank(a) - rank(b) || (a.position ?? 0) - (b.position ?? 0));
+    const later = this.skipped();
+    return [...sorted.filter((f) => !later.includes(key(f))), ...sorted.filter((f) => later.includes(key(f)))];
+  });
+  protected readonly current = computed(() => this.queue()[0] ?? null);
+  protected readonly currentLine = computed(() => {
+    const f = this.current();
+    return f ? this.lineOf(f) : undefined;
+  });
+  protected readonly progress = computed(() => {
+    const start = this.openAtStart();
+    const open = this.queue().length;
+    const total = Math.max(start?.count ?? open, open);
+    return { done: total - open, total };
+  });
+  protected readonly goodsCount = computed(() => (this.view()?.lines ?? []).filter((l) => l.kind === 'GOODS').length);
+  protected readonly greenLines = computed(() => (this.view()?.lines ?? []).filter((l) => !l.severity));
   protected readonly canApprove = computed(() => !!this.view()?.editable && this.view()!.counts.blocking === 0);
 
   constructor() {
@@ -77,6 +106,10 @@ export class Pruefung {
 
   private show(v: ReviewView): void {
     this.view.set(v);
+    if (this.openAtStart()?.id !== v.document.id) {
+      this.openAtStart.set({ id: v.document.id, count: v.findings.filter(isOpen).length });
+      this.skipped.set([]);
+    }
     const h = v.header;
     this.header = h
       ? {
@@ -102,7 +135,7 @@ export class Pruefung {
   }
 
   /** Führt einen Aufruf aus, der die neue Sicht liefert, und zeigt Fehler lesbar an. */
-  private run(call: Observable<ReviewView>, after?: (v: ReviewView) => void): void {
+  private run(call: Observable<ReviewView>, after?: (v: ReviewView) => void, failed?: () => void): void {
     this.busy.set(true);
     this.error.set(null);
     call.subscribe({
@@ -114,12 +147,60 @@ export class Pruefung {
       error: (e) => {
         this.busy.set(false);
         this.error.set(errorMessage(e));
+        failed?.();
       },
     });
   }
 
   private get docId(): number {
     return this.view()!.document.id;
+  }
+
+  setMode(mode: 'cards' | 'table'): void {
+    this.mode.set(mode);
+    try {
+      localStorage.setItem('rci.reviewMode', mode);
+    } catch {
+      /* ohne Speicher bleibt die Wahl nur für diese Sitzung */
+    }
+  }
+
+  skip(): void {
+    const f = this.current();
+    if (f) {
+      this.skipped.update((s) => [...s.filter((k) => k !== key(f)), key(f)]);
+    }
+  }
+
+  acceptProposals(): void {
+    this.run(this.api.acceptProposals({ id: this.docId }));
+  }
+
+  /** Tastatur in „Befund für Befund“ (FR-UI-4): 1–4 Aktionen, S später, O Original, F freigeben, N nächster Beleg. */
+  @HostListener('document:keydown', ['$event'])
+  onKey(e: KeyboardEvent): void {
+    const target = e.target as HTMLElement;
+    if (this.mode() !== 'cards' || e.ctrlKey || e.metaKey || e.altKey || target.closest('input, select, textarea, [contenteditable]')) {
+      return;
+    }
+    const k = e.key.toLowerCase();
+    const f = this.current();
+    if (/^[1-4]$/.test(k) && f && this.view()?.editable) {
+      const a = this.actions(f)[Number(k) - 1];
+      if (a) {
+        e.preventDefault();
+        this.act(f, a);
+      }
+    } else if (k === 's') {
+      this.skip();
+    } else if (k === 'o') {
+      this.showOriginal.update((x) => !x);
+    } else if (k === 'f' && this.canApprove()) {
+      e.preventDefault();
+      this.approve();
+    } else if (k === 'n') {
+      this.next();
+    }
   }
 
   // -------------------------------------------------------------- Kopf und Supplier
@@ -188,11 +269,31 @@ export class Pruefung {
     };
   }
 
-  /** Ein Feld einer Position geändert (Ereignis „change“ = nach Verlassen des Felds). */
+  /**
+   * Ein Feld einer Position geändert (Ereignis „change“ = nach Verlassen des Felds). Änderungen werden nacheinander
+   * gesendet und jeweils auf dem neuesten Stand der Zeile aufgebaut – sonst überschreibt beim schnellen Wechsel
+   * zwischen Feldern eine Antwort die gerade gemachte Eingabe.
+   */
   changeField(l: ReviewViewLine, field: keyof LineInput, raw: string): void {
     const numeric: (keyof LineInput)[] = ['quantity', 'packageCount', 'packageContent', 'netUnitPrice', 'netTotalPrice', 'grossUnitPrice', 'grossTotalPrice', 'taxRate', 'discountTargetId', 'originLineItemId'];
     const value = numeric.includes(field) ? (parseDecimal(raw) ?? undefined) : raw || undefined;
-    this.run(this.api.updateLine({ id: this.docId, lineId: l.id, lineInput: this.input(l, { [field]: value }) }));
+    this.updateLineQueued(l.id, { [field]: value });
+  }
+
+  private lineQueue: Promise<void> = Promise.resolve();
+
+  private updateLineQueued(lineId: number, patch: Partial<LineInput>): void {
+    this.lineQueue = this.lineQueue.then(
+      () =>
+        new Promise<void>((done) => {
+          const current = this.view()?.lines.find((x) => x.id === lineId);
+          if (!current) {
+            done();
+            return;
+          }
+          this.run(this.api.updateLine({ id: this.docId, lineId, lineInput: this.input(current, patch) }), () => done(), () => done());
+        }),
+    );
   }
 
   changeIngredient(l: ReviewViewLine, value: string): void {
@@ -253,6 +354,10 @@ export class Pruefung {
   }
 
   actions(f: Finding): FindingAction[] {
+    const v = this.view();
+    if (f.code === 'HEADER_MISSING' && v && !v.supplier && v.header?.supplierName) {
+      return [{ label: `Supplier „${v.header.supplierName}“ anlegen`, kind: 'createSupplier', primary: true }];
+    }
     return actionsFor(f, this.lineOf(f));
   }
 
@@ -343,6 +448,18 @@ export class Pruefung {
       const next = docs.filter((d) => d.id !== current).sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt))[0];
       this.router.navigate(next ? ['/pruefung', next.id] : ['/eingang']);
     });
+  }
+}
+
+function key(f: Finding): string {
+  return `${f.code}|${f.lineId ?? ''}`;
+}
+
+function readMode(): 'cards' | 'table' {
+  try {
+    return localStorage.getItem('rci.reviewMode') === 'table' ? 'table' : 'cards';
+  } catch {
+    return 'cards';
   }
 }
 

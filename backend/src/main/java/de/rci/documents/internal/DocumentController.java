@@ -32,9 +32,30 @@ import org.springframework.web.multipart.MultipartFile;
 class DocumentController {
 
     private final Documents documents;
+    private final de.rci.documents.review.Review review;
+    private final de.rci.extraction.Extraction extraction;
 
-    DocumentController(Documents documents) {
+    DocumentController(Documents documents, de.rci.documents.review.Review review,
+            de.rci.extraction.Extraction extraction) {
         this.documents = documents;
+        this.review = review;
+        this.extraction = extraction;
+    }
+
+    /** Eingangsliste, sortiert nach Schwere und Alter (FR-UI-1). */
+    @GetMapping("/inbox")
+    List<de.rci.documents.review.InboxItem> listInbox() {
+        return review.inbox();
+    }
+
+    /** Seite des Originals als PNG für den Ausschnitt in der Prüfansicht. */
+    @GetMapping("/{id}/pages/{page}")
+    ResponseEntity<byte[]> getDocumentPage(@PathVariable long id, @PathVariable int page) {
+        StoredFile file = documents.file(id);
+        byte[] png = extraction.pageImage(file, documents.content(id), page);
+        boolean original = !"application/pdf".equals(file.mediaType());
+        return ResponseEntity.ok().contentType(original ? MediaType.parseMediaType(file.mediaType()) : MediaType.IMAGE_PNG)
+                .header("X-Content-Type-Options", "nosniff").body(png);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

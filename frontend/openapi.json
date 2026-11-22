@@ -5,7 +5,7 @@
     "version" : "v0"
   },
   "servers" : [ {
-    "url" : "http://127.0.0.1:38903",
+    "url" : "http://127.0.0.1:40963",
     "description" : "Generated server url"
   } ],
   "paths" : {
@@ -979,6 +979,33 @@
         }
       }
     },
+    "/api/documents/{id}/draft/accept-proposals" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "acceptProposals",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/{id}/approve" : {
       "post" : {
         "tags" : [ "review" ],
@@ -1252,6 +1279,42 @@
         }
       }
     },
+    "/api/documents/{id}/pages/{page}" : {
+      "get" : {
+        "tags" : [ "documents" ],
+        "operationId" : "getDocumentPage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "page",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/{id}/file" : {
       "get" : {
         "tags" : [ "documents" ],
@@ -1273,6 +1336,27 @@
                 "schema" : {
                   "type" : "string",
                   "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/inbox" : {
+      "get" : {
+        "tags" : [ "documents" ],
+        "operationId" : "listInbox",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/InboxItem"
+                  }
                 }
               }
             }
@@ -1990,9 +2074,12 @@
           },
           "severity" : {
             "type" : "string"
+          },
+          "sourceBox" : {
+            "type" : "string"
           }
         },
-        "required" : [ "articleNumber", "assignmentSource", "baseQuantity", "baseUnit", "calculationPrice", "creditKind", "description", "discountTargetConfirmed", "discountTargetId", "effectiveAmount", "grossTotalPrice", "grossUnitPrice", "id", "ingredientId", "ingredientName", "kind", "netDerived", "netTotalPrice", "netUnitPrice", "newIngredientBaseUnit", "newIngredientName", "normalizedPrice", "originLineItemId", "packageContent", "packageCount", "packageUnit", "position", "quantity", "severity", "sourcePage", "sourceText", "taxRate", "unit" ]
+        "required" : [ "articleNumber", "assignmentSource", "baseQuantity", "baseUnit", "calculationPrice", "creditKind", "description", "discountTargetConfirmed", "discountTargetId", "effectiveAmount", "grossTotalPrice", "grossUnitPrice", "id", "ingredientId", "ingredientName", "kind", "netDerived", "netTotalPrice", "netUnitPrice", "newIngredientBaseUnit", "newIngredientName", "normalizedPrice", "originLineItemId", "packageContent", "packageCount", "packageUnit", "position", "quantity", "severity", "sourceBox", "sourcePage", "sourceText", "taxRate", "unit" ]
       },
       "ReviewOriginLine" : {
         "type" : "object",
@@ -2550,6 +2637,23 @@
           }
         },
         "required" : [ "content", "count", "unit" ]
+      },
+      "InboxItem" : {
+        "type" : "object",
+        "properties" : {
+          "document" : {
+            "$ref" : "#/components/schemas/DocumentSummary"
+          },
+          "blocking" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unseenWarnings" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "blocking", "document", "unseenWarnings" ]
       },
       "AuditEntry" : {
         "type" : "object",

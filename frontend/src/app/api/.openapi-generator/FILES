@@ -29,6 +29,7 @@ model/documentSummary.ts
 model/duplicateDecisionInput.ts
 model/finding.ts
 model/headerInput.ts
+model/inboxItem.ts
 model/ingredientInput.ts
 model/ingredientPrices.ts
 model/ingredientView.ts

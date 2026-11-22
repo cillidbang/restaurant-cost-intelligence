@@ -102,7 +102,7 @@ public final class Checks {
                 BigDecimal calc = l.quantity().multiply(unit, MC);
                 BigDecimal tol = l.quantity().abs().multiply(HALF_CENT, MC).add(CENT);
                 if (calc.subtract(total).abs().compareTo(tol) > 0) {
-                    add(LINE_TOTAL_MISMATCH, l, fmt(l.quantity(), 3) + " × " + fmt(unit, 2) + " = "
+                    add(LINE_TOTAL_MISMATCH, l, fmt(l.quantity(), 0) + " × " + fmt(unit, 2) + " = "
                             + fmt(calc.setScale(2, RoundingMode.HALF_UP), 2) + ", gedruckt " + fmt(total, 2) + ".");
                 }
             }

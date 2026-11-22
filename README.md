@@ -21,7 +21,7 @@ Danach läuft die Anwendung unter <http://localhost:8080> (nur lokal erreichbar)
 | Teil | Voraussetzung | Befehle |
 |---|---|---|
 | Backend (`backend/`) | Java 25, Maven, Docker (Testcontainers) | `mvn verify` · lokal starten: `docker compose up -d postgres` und `mvn spring-boot:run` |
-| Frontend (`frontend/`) | Node 24 | `npm ci` · `npm start` (Proxy auf :8080) · `npm test` |
+| Frontend (`frontend/`) | Node 24 | `npm ci` · `npm start` (Proxy auf :8080) · `npm test` · E2E gegen eine laufende App mit leerer DB: `RCI_E2E_URL=http://localhost:8080 npm run e2e` |
 
 - **API-Client:** `mvn test` schreibt `frontend/openapi.json` (Test `OpenApiExportTests`), `npm run gen:api` erzeugt daraus `frontend/src/app/api/`. Beide Dateien werden eingecheckt.
 - **Modulgrenzen:** `ModularityTests` prüft die Module nach ADR 0005; Diagramme landen in `backend/target/spring-modulith-docs/`.

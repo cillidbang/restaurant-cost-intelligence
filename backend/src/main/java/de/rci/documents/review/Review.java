@@ -24,6 +24,12 @@ public interface Review {
 
     ReviewView decideDuplicate(long documentId, DuplicateDecisionInput input);
 
+    /** Bestätigt alle LLM-Zuordnungen und Rabattverknüpfungen; nie neue Zutaten oder blockierende Befunde (FR-UI-6). */
+    ReviewView acceptProposals(long documentId);
+
+    /** Eingang (FR-UI-1): offene Belege, zuerst blockierte, dann mit Warnungen, dann freigabebereite; je ältester zuerst. */
+    java.util.List<InboxItem> inbox();
+
     ReviewView approve(long documentId, ApproveInput input);
 
     ReviewView reject(long documentId);
