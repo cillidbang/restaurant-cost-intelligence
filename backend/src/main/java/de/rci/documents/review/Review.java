@@ -32,6 +32,18 @@ public interface Review {
 
     ReviewView approve(long documentId, ApproveInput input);
 
+    /** Korrektur nach Freigabe (FR-DOC-8, ADR 0001): neue Revision als Prüfentwurf. */
+    ReviewView reopen(long documentId);
+
+    /**
+     * Auto-Freigabe (FR-DOC-9) direkt nach der Verarbeitung, wenn der Schalter an ist und alle Bedingungen gelten.
+     * Liefert true, wenn freigegeben wurde.
+     */
+    boolean tryAutoApprove(long documentId);
+
+    /** Korrekturquote je Feld und Formatklasse aus dem Änderungsprotokoll (FR-AUD-2). */
+    java.util.List<CorrectionRate> correctionRates();
+
     ReviewView reject(long documentId);
 
     ReviewView reprocess(long documentId);

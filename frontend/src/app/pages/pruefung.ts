@@ -428,8 +428,19 @@ export class Pruefung {
   }
 
   reject(): void {
-    if (confirm('Beleg ablehnen? Es werden keine Preise gespeichert.')) {
-      this.run(this.api.rejectDocument({ id: this.docId }), () => this.next());
+    const correction = (this.view()?.revisionNumber ?? 1) > 1;
+    const question = correction
+      ? 'Korrektur verwerfen? Die bisher freigegebene Fassung bleibt gültig.'
+      : 'Beleg ablehnen? Es werden keine Preise gespeichert.';
+    if (confirm(question)) {
+      this.run(this.api.rejectDocument({ id: this.docId }), () => (correction ? undefined : this.next()));
+    }
+  }
+
+  /** Korrektur nach Freigabe (FR-DOC-8): neue Revision; bei Freigabe ersetzt sie die Preise der alten. */
+  reopen(): void {
+    if (confirm('Beleg korrigieren? Es entsteht eine neue Revision; die Preise der bisherigen werden bei Freigabe ersetzt.')) {
+      this.run(this.api.reopenDocument({ id: this.docId }));
     }
   }
 

@@ -42,6 +42,11 @@ class DocumentController {
         this.extraction = extraction;
     }
 
+    @GetMapping("/correction-rates")
+    List<de.rci.documents.review.CorrectionRate> listCorrectionRates() {
+        return review.correctionRates();
+    }
+
     /** Eingangsliste, sortiert nach Schwere und Alter (FR-UI-1). */
     @GetMapping("/inbox")
     List<de.rci.documents.review.InboxItem> listInbox() {

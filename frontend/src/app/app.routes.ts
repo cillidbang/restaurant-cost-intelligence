@@ -11,7 +11,7 @@ export const routes: Routes = [
   { path: 'supplier', title: 'Supplier', loadComponent: () => import('./pages/supplier').then((m) => m.Supplier) },
   { path: 'rezepte', title: 'Rezepte', loadComponent: () => import('./pages/rezepte').then((m) => m.Rezepte) },
   { path: 'gerichte', title: 'Gerichte', loadComponent: () => import('./pages/gerichte').then((m) => m.Gerichte) },
-  { path: 'einstellungen', title: 'Einstellungen', loadComponent: () => import('./pages/placeholder').then((m) => m.Placeholder), data: { slice: 11, text: 'Systemeinstellungen' } },
+  { path: 'einstellungen', title: 'Einstellungen', loadComponent: () => import('./pages/einstellungen').then((m) => m.Einstellungen) },
   { path: 'protokoll', title: 'Änderungsprotokoll', loadComponent: () => import('./pages/protokoll').then((m) => m.Protokoll) },
   { path: '**', redirectTo: 'eingang' },
 ];

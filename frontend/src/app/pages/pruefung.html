@@ -26,7 +26,8 @@
         <div class="error">{{ v.document.failureMessage }}</div>
         <div class="toolbar"><button (click)="reprocess()">Erneut verarbeiten</button><button class="danger" (click)="reject()">Ablehnen</button></div>
       } @else if (v.document.status === 'APPROVED') {
-        <div class="banner ok">Freigegeben{{ v.document.autoApproved ? ' (automatisch)' : '' }}. Preise und Aliase sind gespeichert.</div>
+        <div class="banner ok">Freigegeben{{ v.document.autoApproved ? ' (automatisch)' : '' }}. Preise und Aliase sind gespeichert.
+          <button class="small" (click)="reopen()" [disabled]="busy()">Korrigieren (neue Revision)</button></div>
       } @else if (v.document.status === 'REJECTED') {
         <div class="banner no">Abgelehnt. Es wurden keine Preise gespeichert.</div>
       }
@@ -112,8 +113,8 @@
             <p class="muted">Alle Punkte erledigt. Bei Freigabe entstehen Preise für {{ goodsCount() }} Warenpositionen.</p>
             <div class="acts">
               <button class="primary" (click)="approve()" [disabled]="busy()">Freigeben <kbd>F</kbd></button>
-              <button class="danger" (click)="reject()">Ablehnen</button>
-              <button (click)="reprocess()">Erneut verarbeiten</button>
+              <button class="danger" (click)="reject()">{{ (v.revisionNumber ?? 1) > 1 ? 'Korrektur verwerfen' : 'Ablehnen' }}</button>
+              @if ((v.revisionNumber ?? 1) === 1) { <button (click)="reprocess()">Erneut verarbeiten</button> }
             </div>
           </div>
         }
@@ -292,8 +293,8 @@
 
         @if (v.editable) {
           <div class="footer">
-            <button class="danger" (click)="reject()" [disabled]="busy()">Ablehnen</button>
-            <button (click)="reprocess()" [disabled]="busy()">Erneut verarbeiten</button>
+            <button class="danger" (click)="reject()" [disabled]="busy()">{{ (v.revisionNumber ?? 1) > 1 ? 'Korrektur verwerfen' : 'Ablehnen' }}</button>
+            @if ((v.revisionNumber ?? 1) === 1) { <button (click)="reprocess()" [disabled]="busy()">Erneut verarbeiten</button> }
             <span class="spacer"></span>
             @if (!canApprove()) { <span class="muted">{{ v.counts.blocking }} blockierende Befunde offen</span> }
             <button class="primary" (click)="approve()" [disabled]="!canApprove() || busy()">Freigeben</button>

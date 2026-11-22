@@ -16,6 +16,16 @@ docker compose up -d --build
 
 Danach läuft die Anwendung unter <http://localhost:8080> (nur lokal erreichbar). Daten liegen in den Docker-Volumes `db` und `files`.
 
+**Backup:** Der Dienst `backup` sichert jede Nacht (Standard 02:30, `RCI_BACKUP_AT`) Datenbank und Originaldateien nach `RCI_BACKUP_DIR` (Standard `./backup`, z. B. auf einen OneDrive- oder NAS-Ordner setzen) und behält 14 tägliche und 12 monatliche Stände. Sofortiges Backup: `docker compose run --rm -e BACKUP_RUN_ONCE=1 backup`. Wiederherstellen:
+
+```bash
+docker compose stop app
+docker compose run --rm backup /ops/restore.sh 2026-11-22   # Datum des Stands; monatlich: … 2026-11-01 monthly
+docker compose start app
+```
+
+Die Anwendung ist nicht das gesetzliche Belegarchiv; Originale bleiben zusätzlich in der Buchhaltung.
+
 ## Entwicklung
 
 | Teil | Voraussetzung | Befehle |

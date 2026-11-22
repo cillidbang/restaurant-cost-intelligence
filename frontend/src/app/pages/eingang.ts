@@ -16,11 +16,16 @@ import { DocumentTable } from '../documents/document-table';
     <app-upload-zone (uploaded)="load()" />
     <h2>Offene Belege</h2>
     <app-document-table [documents]="documents()" [counts]="counts()" empty="Keine offenen Belege." />
+    @if (autoApproved().length) {
+      <h2>Automatisch freigegeben</h2>
+      <app-document-table [documents]="autoApproved()" />
+    }
   `,
 })
 export class Eingang {
   private readonly api = inject(DocumentsService);
   protected readonly documents = signal<DocumentSummary[]>([]);
+  protected readonly autoApproved = signal<DocumentSummary[]>([]);
   protected readonly counts = signal<Record<number, { blocking: number; unseenWarnings: number }>>({});
   private timer?: ReturnType<typeof setTimeout>;
 
@@ -31,6 +36,9 @@ export class Eingang {
 
   load(): void {
     clearTimeout(this.timer);
+    this.api.listDocuments({ status: new Set(['APPROVED']) }).subscribe((docs) =>
+      this.autoApproved.set(docs.filter((d) => d.autoApproved).slice(0, 20)),
+    );
     this.api.listInbox().subscribe((items) => {
       const docs = items.map((i) => i.document);
       const counts: Record<number, { blocking: number; unseenWarnings: number }> = {};

@@ -32,7 +32,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,17 +49,17 @@ class RecipeService implements Recipes, IngredientUsage {
     private final Prices prices;
     private final AuditLog auditLog;
     private final Clock clock;
-    private final BigDecimal defaultTarget;
+    private final de.rci.shared.Settings settings;
 
     RecipeService(RecipeRepository recipes, DishRepository dishes, Ingredients ingredients, Prices prices,
-            AuditLog auditLog, Clock clock, @Value("${rci.recipes.target-cost-ratio:0.30}") BigDecimal defaultTarget) {
+            AuditLog auditLog, Clock clock, de.rci.shared.Settings settings) {
         this.recipes = recipes;
         this.dishes = dishes;
         this.ingredients = ingredients;
         this.prices = prices;
         this.auditLog = auditLog;
         this.clock = clock;
-        this.defaultTarget = defaultTarget;
+        this.settings = settings;
     }
 
     // ------------------------------------------------------------------ Rezepte
@@ -243,7 +242,7 @@ class RecipeService implements Recipes, IngredientUsage {
         Cost cost = res.cost();
         BigDecimal net = d.grossPrice.divide(BigDecimal.ONE.add(d.vatRate.divide(HUNDRED, MC)), MC);
         BigDecimal ratio = net.signum() == 0 ? null : res.total().divide(net, MC).setScale(4, RoundingMode.HALF_UP);
-        BigDecimal target = d.targetCostRatio != null ? d.targetCostRatio : defaultTarget;
+        BigDecimal target = d.targetCostRatio != null ? d.targetCostRatio : settings.targetCostRatio();
         BigDecimal margin = net.subtract(res.total()).setScale(4, RoundingMode.HALF_UP);
         BigDecimal budget = target.multiply(net, MC).subtract(res.total());
         List<DishView.Threshold> thresholds = new ArrayList<>();

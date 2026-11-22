@@ -72,14 +72,15 @@ class ReviewService implements Review {
     private final ProcessingScheduler scheduler;
     private final CreditNoteLinker creditNotes;
     private final org.springframework.context.ApplicationEventPublisher events;
-    private final BigDecimal outlierThreshold;
+    private final de.rci.shared.Settings settings;
+    private final CorrectionRates correctionRates;
     private final Clock clock;
 
     ReviewService(PurchaseDocumentRepository documents, DocumentRevisionRepository revisions, Documents documentQueries,
             Ingredients ingredients, Aliases aliases, Suppliers suppliers, Matching matching, Prices prices,
             AuditLog auditLog, ProcessingScheduler scheduler, CreditNoteLinker creditNotes,
             org.springframework.context.ApplicationEventPublisher events,
-            @org.springframework.beans.factory.annotation.Value("${rci.checks.price-outlier-threshold:0.30}") BigDecimal outlierThreshold,
+            de.rci.shared.Settings settings, CorrectionRates correctionRates,
             Clock clock) {
         this.documents = documents;
         this.revisions = revisions;
@@ -93,7 +94,8 @@ class ReviewService implements Review {
         this.scheduler = scheduler;
         this.creditNotes = creditNotes;
         this.events = events;
-        this.outlierThreshold = outlierThreshold;
+        this.settings = settings;
+        this.correctionRates = correctionRates;
         this.clock = clock;
     }
 
@@ -153,7 +155,7 @@ class ReviewService implements Review {
         Optional<DocumentRevision> origin = creditNotes.origin(rev);
         boolean originMissing = "CREDIT_NOTE".equals(rev.documentType) && origin.isEmpty();
         var ctx = new CheckContext(rev.supplierId == null && rev.supplierName != null, ibanChanged, duplicateOf,
-                calcPrices, outlierThreshold, acks, originMissing);
+                calcPrices, settings.priceOutlierThreshold(), acks, originMissing);
         var header = new DraftHeader(rev.documentType, rev.supplierId, rev.supplierName, rev.documentNumber,
                 rev.documentDate, rev.totalNet, rev.totalTax, rev.totalGross,
                 rev.taxes.stream().map(t -> new DraftHeader.TaxLine(t.rate, t.net, t.tax)).toList(), notices(rev),
@@ -539,6 +541,10 @@ class ReviewService implements Review {
 
     void finishApproval(Draft d, Assembled a, String approvedBy) {
         DocumentRevision rev = d.rev;
+        latestApproved(d.doc.id).ifPresent(previous -> {
+            previous.state = DocumentRevision.State.SUPERSEDED;
+            prices.supersede(previous.id);
+        });
         rev.state = DocumentRevision.State.APPROVED;
         rev.approvedAt = clock.instant();
         rev.approvedBy = approvedBy;
@@ -599,8 +605,108 @@ class ReviewService implements Review {
     }
 
     @Override
+    public ReviewView reopen(long documentId) {
+        PurchaseDocument doc = doc(documentId);
+        if (doc.status != DocumentStatus.APPROVED) {
+            throw new BusinessRuleException("Nur freigegebene Belege können wiedergeöffnet werden.");
+        }
+        DocumentRevision approved = latestApproved(documentId)
+                .orElseThrow(() -> new BusinessRuleException("Keine freigegebene Revision gefunden."));
+        var draft = new DocumentRevision();
+        draft.documentId = documentId;
+        draft.number = revisions.maxNumber(documentId) + 1;
+        draft.extractionRunId = approved.extractionRunId;
+        draft.documentType = approved.documentType;
+        draft.supplierId = approved.supplierId;
+        draft.supplierName = approved.supplierName;
+        draft.supplierVatId = approved.supplierVatId;
+        draft.supplierIban = approved.supplierIban;
+        draft.documentNumber = approved.documentNumber;
+        draft.documentDate = approved.documentDate;
+        draft.deliveryDate = approved.deliveryDate;
+        draft.dueDate = approved.dueDate;
+        draft.paymentTerms = approved.paymentTerms;
+        draft.currency = approved.currency;
+        draft.totalNet = approved.totalNet;
+        draft.totalTax = approved.totalTax;
+        draft.totalGross = approved.totalGross;
+        draft.referencedDocumentNumber = approved.referencedDocumentNumber;
+        draft.notices = approved.notices;
+        approved.taxes.forEach(t -> draft.taxes.add(new TaxEntry(t.rate, t.net, t.tax)));
+        Map<Long, LineItem> copies = new HashMap<>();
+        for (LineItem l : approved.lines) {
+            LineItem c = l.copy(draft);
+            draft.lines.add(c);
+            copies.put(l.id, c);
+        }
+        revisions.saveAndFlush(draft);
+        for (LineItem l : approved.lines) {
+            if (l.discountTargetId != null && copies.containsKey(l.discountTargetId)) {
+                copies.get(l.id).discountTargetId = copies.get(l.discountTargetId).id;
+            }
+        }
+        // bestätigte Rechenfehler und gesehene Warnungen gelten in der Kopie weiter
+        for (AckEntry a : approved.acknowledgements) {
+            Long line = a.lineItemId == null ? null : copies.get(a.lineItemId) == null ? null : copies.get(a.lineItemId).id;
+            if (a.lineItemId == null || line != null) {
+                draft.acknowledgements.add(new AckEntry(a.code, line, a.kind, a.at));
+            }
+        }
+        doc.status = DocumentStatus.IN_REVIEW;
+        auditLog.record("DOCUMENT_REOPENED", "PurchaseDocument", documentId, Map.of("revision", approved.number),
+                Map.of("revision", draft.number), Actor.USER);
+        return view(documentId);
+    }
+
+    private Optional<DocumentRevision> latestApproved(long documentId) {
+        return revisions.findByDocumentIdOrderByNumberDesc(documentId).stream()
+                .filter(r -> r.state == DocumentRevision.State.APPROVED).findFirst();
+    }
+
+    @Override
+    public boolean tryAutoApprove(long documentId) {
+        if (!settings.autoApprovalEnabled()) {
+            return false;
+        }
+        PurchaseDocument doc = doc(documentId);
+        Optional<DocumentRevision> rev = revisions.findByDocumentIdAndState(documentId, DocumentRevision.State.DRAFT);
+        if (doc.status != DocumentStatus.IN_REVIEW || rev.isEmpty()) {
+            return false;
+        }
+        DocumentRevision r = rev.get();
+        boolean format = "XML".equals(doc.sourceFormat) || "TEXT_PDF".equals(doc.sourceFormat);
+        boolean knownSupplier = r.supplierId != null
+                && documents.countBySupplierIdAndStatusAndAutoApprovedFalse(r.supplierId, DocumentStatus.APPROVED) > 0;
+        List<LineItem> goods = r.lines.stream().filter(l -> "GOODS".equals(l.kind)).toList();
+        boolean allAlias = !goods.isEmpty() && goods.stream().allMatch(l -> "ALIAS".equals(l.assignmentSource));
+        if (!"INVOICE".equals(r.documentType) || !format || !knownSupplier || !allAlias || latestApproved(documentId).isPresent()) {
+            return false;
+        }
+        Assembled a = assemble(doc, r);
+        if (a.view.counts().blocking() > 0 || a.view.counts().warnings() > 0) {
+            return false;
+        }
+        finishApproval(new Draft(doc, r), a, "AUTO");
+        return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<de.rci.documents.review.CorrectionRate> correctionRates() {
+        return correctionRates.compute();
+    }
+
+    @Override
     public ReviewView reject(long documentId) {
         PurchaseDocument doc = doc(documentId);
+        if (doc.status == DocumentStatus.IN_REVIEW && latestApproved(documentId).isPresent()) {
+            // Korrektur eines freigegebenen Belegs verwerfen: die freigegebene Revision bleibt gültig
+            revisions.findByDocumentIdAndState(documentId, DocumentRevision.State.DRAFT).ifPresent(revisions::delete);
+            doc.status = DocumentStatus.APPROVED;
+            DraftFactory.syncSummary(doc, latestApproved(documentId).orElseThrow());
+            auditLog.record("REVISION_DISCARDED", "PurchaseDocument", documentId, null, null, Actor.USER);
+            return view(documentId);
+        }
         if (doc.status != DocumentStatus.IN_REVIEW && doc.status != DocumentStatus.FAILED) {
             throw new BusinessRuleException("Nur Belege in Prüfung oder mit Fehler können abgelehnt werden.");
         }
@@ -615,6 +721,9 @@ class ReviewService implements Review {
         PurchaseDocument doc = doc(documentId);
         if (doc.status != DocumentStatus.IN_REVIEW && doc.status != DocumentStatus.FAILED) {
             throw new BusinessRuleException("Nur Belege in Prüfung oder mit Fehler können neu verarbeitet werden.");
+        }
+        if (latestApproved(documentId).isPresent()) {
+            throw new BusinessRuleException("Ein freigegebener Beleg wird über die Revision korrigiert, nicht neu verarbeitet.");
         }
         revisions.findByDocumentIdAndState(documentId, DocumentRevision.State.DRAFT).ifPresent(revisions::delete);
         doc.status = DocumentStatus.UPLOADED;

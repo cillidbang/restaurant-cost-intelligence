@@ -91,6 +91,11 @@ class ReviewController {
         return review.approve(id, input);
     }
 
+    @PostMapping("/reopen")
+    ReviewView reopenDocument(@PathVariable long id) {
+        return review.reopen(id);
+    }
+
     @PostMapping("/reject")
     ReviewView rejectDocument(@PathVariable long id) {
         return review.reject(id);

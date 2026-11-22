@@ -5,7 +5,7 @@
     "version" : "v0"
   },
   "servers" : [ {
-    "url" : "http://127.0.0.1:40963",
+    "url" : "http://127.0.0.1:44275",
     "description" : "Generated server url"
   } ],
   "paths" : {
@@ -64,6 +64,45 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/SupplierView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings/{key}" : {
+      "put" : {
+        "tags" : [ "settings" ],
+        "operationId" : "updateSetting",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettingInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
                 }
               }
             }
@@ -740,6 +779,33 @@
         }
       }
     },
+    "/api/documents/{id}/reopen" : {
+      "post" : {
+        "tags" : [ "review" ],
+        "operationId" : "reopenDocument",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReviewView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents/{id}/reject" : {
       "post" : {
         "tags" : [ "review" ],
@@ -1089,6 +1155,27 @@
         }
       }
     },
+    "/api/settings" : {
+      "get" : {
+        "tags" : [ "settings" ],
+        "operationId" : "getSettings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/recipes/{id}/versions" : {
       "get" : {
         "tags" : [ "recipes" ],
@@ -1364,6 +1451,27 @@
         }
       }
     },
+    "/api/documents/correction-rates" : {
+      "get" : {
+        "tags" : [ "documents" ],
+        "operationId" : "listCorrectionRates",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CorrectionRate"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/audit" : {
       "get" : {
         "tags" : [ "audit" ],
@@ -1500,6 +1608,14 @@
           }
         },
         "required" : [ "address", "ibans", "id", "name", "taxNumber", "vatId" ]
+      },
+      "SettingInput" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          }
+        }
       },
       "ComponentInput" : {
         "type" : "object",
@@ -2654,6 +2770,30 @@
           }
         },
         "required" : [ "blocking", "document", "unseenWarnings" ]
+      },
+      "CorrectionRate" : {
+        "type" : "object",
+        "properties" : {
+          "sourceFormat" : {
+            "type" : "string"
+          },
+          "field" : {
+            "type" : "string"
+          },
+          "corrections" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "opportunities" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "rate" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "corrections", "field", "opportunities", "rate", "sourceFormat" ]
       },
       "AuditEntry" : {
         "type" : "object",
