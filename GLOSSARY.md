@@ -96,6 +96,14 @@ _Avoid_: Produkt, Artikel, Rohstoff
 Bestätigte Zuordnung einer Artikelbezeichnung eines Suppliers zu einer Zutat, samt Gebindedefinition.
 _Avoid_: Mapping, Synonym
 
+**Rezept** (Recipe):
+Liste von Zutaten und Grundrezepten mit Mengen, die eine definierte Ausbeute ergibt.
+_Avoid_: Rezeptur, Stückliste
+
+**Rezeptversion**:
+Unveränderliche Fassung eines Rezepts mit Gültigkeitsbeginn; jede Änderung erzeugt eine neue.
+_Avoid_: Revision (die gehört zu Belegen)
+
 **Grundrezept** (Base Recipe):
 Ein Rezept, das selbst als Zutat in anderen Rezepten verwendet wird und eine definierte Ausbeute hat (z. B. 2 kg Ajvar-Grundsoße).
 _Avoid_: Unterrezept, Halbfabrikat
@@ -103,3 +111,24 @@ _Avoid_: Unterrezept, Halbfabrikat
 **Ausbeute** (Yield):
 Die Menge bzw. Portionenzahl, die ein Rezept ergibt; Bezugsgröße, um Rezeptkosten auf eine verwendete Teilmenge umzurechnen.
 _Avoid_: Ertrag, Output
+
+**Verwertbarkeit**:
+Anteil einer eingekauften Zutat, der nach Putz-, Schäl-, Abtropf- oder Zapfverlust im Rezept ankommt.
+_Avoid_: Ausbeute (die gehört zum Rezept), Schwund
+
+**Gericht** (Dish):
+Ein verkaufter Artikel – Speise oder Getränk – mit genau einem Rezept für eine Portion, Bruttoverkaufspreis und MwSt-Satz.
+_Avoid_: Speise, Artikel, Produkt
+
+**Wareneinsatzquote**:
+Rezeptkosten einer Portion im Verhältnis zum Nettoverkaufspreis des Gerichts.
+_Avoid_: Food Cost, Wareneinsatz (für die absolute Summe)
+
+**Ziel-Wareneinsatzquote**:
+Angestrebte Wareneinsatzquote, systemweit festgelegt und je Gericht überschreibbar.
+_Avoid_: Soll-Quote
+
+**Deckungsbeitrag I**:
+Nettoverkaufspreis eines Gerichts minus Rezeptkosten einer Portion.
+_Avoid_: Marge, Rohertrag
+
