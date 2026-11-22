@@ -8,6 +8,7 @@ api/audit.service.ts
 api/documents.service.ts
 api/ingredients.service.ts
 api/prices.service.ts
+api/recipes.service.ts
 api/review.service.ts
 api/suppliers.service.ts
 configuration.ts
@@ -19,6 +20,11 @@ model/aliasView.ts
 model/approveInput.ts
 model/auditEntry.ts
 model/calculationPrice.ts
+model/componentInput.ts
+model/cost.ts
+model/costLine.ts
+model/dishInput.ts
+model/dishView.ts
 model/documentSummary.ts
 model/duplicateDecisionInput.ts
 model/finding.ts
@@ -31,6 +37,10 @@ model/models.ts
 model/newIngredientInput.ts
 model/packageDefinition.ts
 model/pricePoint.ts
+model/priceThreshold.ts
+model/recipeInput.ts
+model/recipeVersionView.ts
+model/recipeView.ts
 model/reviewCounts.ts
 model/reviewExtraction.ts
 model/reviewHeader.ts
