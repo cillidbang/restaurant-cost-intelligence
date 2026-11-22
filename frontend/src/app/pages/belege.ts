@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { DocumentsService } from '../api/api/documents.service';
 import { DocumentSummary } from '../api/model/documentSummary';
 import { DocumentTable } from '../documents/document-table';
@@ -37,6 +38,7 @@ export class Belege {
   protected status = '';
 
   constructor() {
+    this.q = inject(ActivatedRoute).snapshot.queryParamMap.get('q') ?? '';
     this.load();
   }
 
