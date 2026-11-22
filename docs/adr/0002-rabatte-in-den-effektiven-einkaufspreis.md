@@ -1,0 +1,3 @@
+# Rabatte fließen in den effektiven Einkaufspreis, Gebühren nicht
+
+Zeilenrabatte werden der rabattierten Warenposition zugeordnet, Rechnungsrabatte anteilig auf alle Warenpositionen desselben Steuersatzes verteilt, nachträgliche Preisnachlässe aus Gutschriften der ursprünglichen Position zugerechnet. Die Preishistorie speichert diesen effektiven Einkaufspreis, damit Lieferanten mit Rabattmodellen fair mit Listenpreis-Lieferanten verglichen werden. Fracht, Zuschläge und Pfand werden bewusst nicht umgelegt: Sie hängen an Bestellmenge und Lieferung, nicht am Preis einer Zutat, und würden Preisvergleiche zwischen großen und kleinen Bestellungen verzerren. Die gedruckten Werte jeder Belegposition bleiben unverändert erhalten.
