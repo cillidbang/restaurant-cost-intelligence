@@ -87,7 +87,7 @@ Felder sind fachlich benannt; Typen: `Money` = numeric(19,4), `Qty`/`UnitPrice` 
 
 **Recipe / RecipeVersion / RecipeComponent** – Rezept `name`; Version `number`, `validFrom`, `yieldQuantity`, `yieldUnit` `KG|L|PIECE|PORTION`; Bestandteil genau eins von `ingredient`/`baseRecipe`, `quantity`, `unit` (`g|kg|ml|l|Stück|Portion`), `usablePercent` (Standard 100).
 
-**Dish (Gericht)** – `name`, `recipe` (Ausbeute 1 Portion), `grossPrice`, `vatRate` (Vorbelegung 7 % Speise, 19 % Getränk), `category` `FOOD|DRINK`, `targetCostRatio?`.
+**Dish (Gericht)** – `name`, `recipe` (Ausbeute 1 Portion), `grossPrice`, `vatRate` (Vorbelegung 7 % Speise, 19 % Getränk; vom Nutzer bestätigt), `category` `FOOD|DRINK`, `targetCostRatio?`.
 
 **AuditEvent** – append-only: `at`, `action`, `objectType`, `objectId`, `before?`, `after?` (jsonb), `actor` `USER|SYSTEM|LLM`, `reason?`.
 
@@ -232,11 +232,10 @@ Schwere: `BLOCKING` sperrt die Freigabe, `WARNING` muss gesehen werden, `INFO` i
 
 Vor bzw. während der Umsetzung zu bestätigen:
 
-1. MwSt-Vorbelegung 7 % für Speisen ab 2026 (Rechtslage prüfen).
-2. Toleranzen der Prüfregeln, Schwelle „auffälliger Preis“ 30 %, Namensähnlichkeit 0,9, Genauigkeitsziele: Startwerte, nach dem ersten Live-Golden-Lauf kalibrieren.
-3. Spring-Modulith-Version passend zu Boot 4.2; PDFBox-Version mit Mustang angleichen.
-4. Ob Anthropic DPF-zertifiziert ist (für ADR 0006 nicht nötig, SCC genügen); EU-Verfügbarkeit von Opus 5.5 auf Bedrock erst bei Bedarf prüfen.
-5. Text-Qualitätstest (Zeichenmenge, Anteil kaputter Zeichen) für die Formatwahl am Korpus kalibrieren.
+1. Toleranzen der Prüfregeln, Schwelle „auffälliger Preis“ 30 %, Namensähnlichkeit 0,9, Genauigkeitsziele: Startwerte, nach dem ersten Live-Golden-Lauf kalibrieren.
+2. Spring-Modulith-Version passend zu Boot 4.2; PDFBox-Version mit Mustang angleichen.
+3. Ob Anthropic DPF-zertifiziert ist (für ADR 0006 nicht nötig, SCC genügen); EU-Verfügbarkeit von Opus 5.5 auf Bedrock erst bei Bedarf prüfen.
+4. Text-Qualitätstest (Zeichenmenge, Anteil kaputter Zeichen) für die Formatwahl am Korpus kalibrieren.
 
 ## 14. Umsetzungsreihenfolge (vertikale Schnitte)
 
