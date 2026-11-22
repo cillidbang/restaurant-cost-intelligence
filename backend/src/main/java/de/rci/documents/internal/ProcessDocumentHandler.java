@@ -67,8 +67,11 @@ public class ProcessDocumentHandler implements JobRequestHandler<ProcessDocument
             byte[] content = fileStore.read(file.sha256());
             ExtractionResult result = extractWithRetry(id, file, content);
             step(id, "Prüfentwurf wird erstellt …");
-            drafts.create(id, file, result);
-            review.tryAutoApprove(id);
+            // Prüfentwurf und Auto-Freigabe in einer Transaktion: kein kurzer IN_REVIEW-Zwischenstand
+            tx.executeWithoutResult(s -> {
+                drafts.create(id, file, result);
+                review.tryAutoApprove(id);
+            });
         } catch (ExtractionFailedException e) {
             fail(id, e.getMessage());
         } catch (TransientExtractionException e) {
