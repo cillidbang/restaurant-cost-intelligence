@@ -14,4 +14,6 @@ export * from './settings.service';
 import { SettingsService } from './settings.service';
 export * from './suppliers.service';
 import { SuppliersService } from './suppliers.service';
-export const APIS = [AuditService, DocumentsService, IngredientsService, PricesService, RecipesService, ReviewService, SettingsService, SuppliersService];
+export * from './system.service';
+import { SystemService } from './system.service';
+export const APIS = [AuditService, DocumentsService, IngredientsService, PricesService, RecipesService, ReviewService, SettingsService, SuppliersService, SystemService];

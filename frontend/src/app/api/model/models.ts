@@ -18,6 +18,7 @@ export * from './ingredientInput';
 export * from './ingredientPrices';
 export * from './ingredientView';
 export * from './lineInput';
+export * from './llmStatus';
 export * from './newIngredientInput';
 export * from './packageDefinition';
 export * from './pricePoint';

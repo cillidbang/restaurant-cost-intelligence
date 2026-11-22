@@ -5,7 +5,7 @@
     "version" : "v0"
   },
   "servers" : [ {
-    "url" : "http://127.0.0.1:38093",
+    "url" : "http://127.0.0.1:41855",
     "description" : "Generated server url"
   } ],
   "paths" : {
@@ -1148,6 +1148,24 @@
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/DishView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/llm" : {
+      "get" : {
+        "tags" : [ "system" ],
+        "operationId" : "getLlmStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LlmStatus"
                 }
               }
             }
@@ -2575,6 +2593,24 @@
             "type" : "boolean"
           }
         }
+      },
+      "LlmStatus" : {
+        "type" : "object",
+        "properties" : {
+          "provider" : {
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "available" : {
+            "type" : "boolean"
+          },
+          "keyVariable" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "available", "keyVariable", "model", "provider" ]
       },
       "RecipeVersionView" : {
         "type" : "object",
