@@ -10,21 +10,23 @@
 
 
 export interface AuditEntry { 
-    id?: number;
-    at?: string;
-    action?: string;
-    objectType?: string;
-    objectId?: string;
-    before?: string;
-    after?: string;
-    actor?: AuditEntryActorEnum;
-    reason?: string;
+    id: number;
+    at: string;
+    action: string;
+    objectType: string;
+    objectId: string;
+    before: string;
+    after: string;
+    actor: AuditEntry.ActorEnum;
+    reason: string;
 }
-export enum AuditEntryActorEnum {
-    User = 'USER',
-    System = 'SYSTEM',
-    Llm = 'LLM'
-};
-
+export namespace AuditEntry {
+    export const ActorEnum = {
+        User: 'USER',
+        System: 'SYSTEM',
+        Llm: 'LLM',
+    } as const;
+    export type ActorEnum = typeof ActorEnum[keyof typeof ActorEnum];
+}
 
 

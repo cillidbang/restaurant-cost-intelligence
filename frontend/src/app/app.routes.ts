@@ -2,8 +2,9 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'eingang' },
-  { path: 'eingang', title: 'Eingang', loadComponent: () => import('./pages/placeholder').then((m) => m.Placeholder), data: { slice: 2, text: 'Belege hochladen und prüfen' } },
-  { path: 'belege', title: 'Belege', loadComponent: () => import('./pages/placeholder').then((m) => m.Placeholder), data: { slice: 2, text: 'Belegarchiv' } },
+  { path: 'eingang', title: 'Eingang', loadComponent: () => import('./pages/eingang').then((m) => m.Eingang) },
+  { path: 'belege', title: 'Belege', loadComponent: () => import('./pages/belege').then((m) => m.Belege) },
+  { path: 'belege/:id', title: 'Beleg', loadComponent: () => import('./pages/beleg-detail').then((m) => m.BelegDetail) },
   { path: 'zutaten', title: 'Zutaten', loadComponent: () => import('./pages/placeholder').then((m) => m.Placeholder), data: { slice: 3, text: 'Zutaten, Basiseinheiten, Umrechnungsregeln' } },
   { path: 'supplier', title: 'Supplier', loadComponent: () => import('./pages/placeholder').then((m) => m.Placeholder), data: { slice: 3, text: 'Supplier-Stammdaten' } },
   { path: 'rezepte', title: 'Rezepte', loadComponent: () => import('./pages/placeholder').then((m) => m.Placeholder), data: { slice: 6, text: 'Rezepte und Grundrezepte' } },
