@@ -1,0 +1,5 @@
+# Zweistufige Extraktion, Prüfbefunde statt Konfidenzwert
+
+Die Extraktion liefert in einer ersten Stufe nur gedruckte Werte (Kopf, Positionen, Positionsart, Rabattverknüpfung, sourceLineIds) ohne Kenntnis der Zutaten; die Zuordnung zu Zutaten folgt in einer zweiten Stufe – zuerst per Alias im Backend, nur für Positionen ohne Treffer per kleinem LLM-Aufruf mit der Zutatenliste. Statt eines numerischen Konfidenzwerts mit Schwellen erzeugt das Backend regelbasierte Prüfbefunde (blockierend / Warnung / Info) aus Rechenprüfungen, Abgleich mit dem Quelltext bzw. OCR und der Herkunft der Zuordnung.
+
+Gründe: Die aktuellen Modelle liefern keine verwertbaren Logprobs, und eine Selbsteinschätzung des LLM ist nicht belastbar; Befunde sind dagegen erklärbar und einzeln auflösbar. Die getrennte Extraktion lässt sich unabhängig gegen den Testkorpus prüfen, hält die Zutatenliste aus dem großen Prompt heraus und wird mit wachsendem Alias-Bestand seltener gebraucht. Preis dafür ist ein zweiter LLM-Aufruf für unbekannte Artikel.

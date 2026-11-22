@@ -54,6 +54,28 @@ _Avoid_: Version, Änderung
 Bestätigung eines Belegs durch den Benutzer, ab der seine Warenpositionen in die Preishistorie eingehen.
 _Avoid_: Genehmigung, Verbuchung
 
+**Auto-Freigabe**:
+Freigabe ohne Benutzerbestätigung; abschaltbar und nur für Rechnungen bekannter Supplier aus XML oder Text-PDF ohne Befunde mit vollständig per Alias zugeordneten Warenpositionen.
+_Avoid_: automatische Verbuchung
+
+### Verarbeitung und Prüfung
+
+**Extraktionslauf** (ExtractionRun):
+Ein unveränderlicher Verarbeitungsdurchgang eines Belegs mit Rohergebnis, Modell, Prompt- und Schema-Version; jeder erneute Lauf erzeugt einen neuen.
+_Avoid_: Job, Versuch
+
+**Prüfentwurf**:
+Die bearbeitbaren Belegdaten vor der Freigabe, abgeleitet aus dem neuesten Extraktionslauf; erzeugt nie Preisdatensätze.
+_Avoid_: Draft, Zwischenstand
+
+**Prüfbefund** (Finding):
+Vom Backend erzeugte Feststellung zu einem Beleg oder einer Belegposition mit Schwere blockierend, Warnung oder Info; blockierende Befunde sperren die Freigabe.
+_Avoid_: Fehler, Konfidenz, Validierungsstatus
+
+**Zuordnungsvorschlag**:
+Vom LLM vorgeschlagene vorhandene oder neue Zutat für eine Warenposition ohne Alias-Treffer; wird erst durch Bestätigung zur Zuordnung.
+_Avoid_: Match, Treffer (der gehört zum Alias)
+
 ### Einkauf und Rezeptur
 
 **Maßeinheit**:
